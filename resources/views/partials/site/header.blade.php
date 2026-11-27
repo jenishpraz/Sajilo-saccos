@@ -58,37 +58,16 @@
                 </div>
             @endforeach
 
-            {{-- Services mega menu (lists live saving plans and loans from the database) --}}
+            {{-- Services: simple two-item dropdown --}}
             <div class="group relative" data-dropdown>
                 <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link', 'active' => $servicesActive])>
                     {{ ui('nav.services') }}<x-icon name="chevron-down" class="h-3.5 w-3.5 shrink-0 transition group-hover:rotate-180" />
                 </button>
-                <div class="invisible absolute left-1/2 top-full z-50 w-[44rem] max-w-[90vw] -translate-x-1/2 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-[.is-open]:visible group-[.is-open]:translate-y-0 group-[.is-open]:opacity-100">
-                    <div class="grid grid-cols-2 gap-6 rounded-3xl border border-brand-100 bg-white p-6 shadow-xl shadow-brand-900/10">
-                        <div>
-                            <a href="{{ route('saving.index') }}" class="mb-2 flex items-center gap-2 text-sm font-extrabold text-brand-700"><x-icon name="savings" class="h-5 w-5" />{{ ui('nav.saving') }}</a>
-                            <ul class="space-y-0.5">
-                                @forelse ($navPlans as $p)
-                                    <li><a href="{{ route('saving.show', $p->slug) }}" class="block rounded px-2 py-1.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700">{{ $p->name() }}</a></li>
-                                @empty
-                                    <li class="px-2 py-1.5 text-sm text-slate-400">{{ ui('common.coming_soon') }}</li>
-                                @endforelse
-                            </ul>
-                        </div>
-                        <div>
-                            <a href="{{ route('loans.index') }}" class="mb-2 flex items-center gap-2 text-sm font-extrabold text-brand-700"><x-icon name="loan" class="h-5 w-5" />{{ ui('nav.loans') }}</a>
-                            <ul class="space-y-0.5">
-                                @forelse ($navLoans as $l)
-                                    <li><a href="{{ route('loans.show', $l->slug) }}" class="block rounded px-2 py-1.5 text-sm text-slate-700 hover:bg-brand-50 hover:text-brand-700">{{ $l->name() }}</a></li>
-                                @empty
-                                    <li class="px-2 py-1.5 text-sm text-slate-400">{{ ui('common.coming_soon') }}</li>
-                                @endforelse
-                            </ul>
-                        </div>
-                        <a href="{{ route('calculators') }}" class="col-span-2 flex items-center justify-between rounded-lg bg-brand-50 px-4 py-3 text-sm font-bold text-brand-800 hover:bg-brand-100">
-                            <span class="inline-flex items-center gap-2"><x-icon name="calculator" class="h-5 w-5" />{{ ui('nav.calculators') }}</span><x-icon name="arrow-right" class="h-4 w-4" />
-                        </a>
-                    </div>
+                <div class="invisible absolute left-0 top-full z-50 w-56 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-[.is-open]:visible group-[.is-open]:translate-y-0 group-[.is-open]:opacity-100">
+                    <ul class="overflow-hidden rounded-2xl border border-brand-100 bg-white py-2 shadow-xl">
+                        <li><a href="{{ route('saving.index') }}" @class(['block px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => request()->routeIs('saving.*'), 'text-slate-700' => ! request()->routeIs('saving.*')])>{{ ui('nav.saving') }}</a></li>
+                        <li><a href="{{ route('loans.index') }}" @class(['block px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => request()->routeIs('loans.*'), 'text-slate-700' => ! request()->routeIs('loans.*')])>{{ ui('nav.loans') }}</a></li>
+                    </ul>
                 </div>
             </div>
 
@@ -140,13 +119,7 @@
                 @php
                     $mobileGroups = [
                         ['m-hr', 'nav.hr', $hr],
-                        ['m-services', 'nav.services', array_merge(
-                            [['label' => ui('nav.saving'), 'url' => route('saving.index')]],
-                            $navPlans->map(fn ($p) => ['label' => '– '.$p->name(), 'url' => route('saving.show', $p->slug)])->all(),
-                            [['label' => ui('nav.loans'), 'url' => route('loans.index')]],
-                            $navLoans->map(fn ($l) => ['label' => '– '.$l->name(), 'url' => route('loans.show', $l->slug)])->all(),
-                            [['label' => ui('nav.calculators'), 'url' => route('calculators')]]
-                        )],
+                        ['m-services', 'nav.services', [['label' => ui('nav.saving'), 'url' => route('saving.index')], ['label' => ui('nav.loans'), 'url' => route('loans.index')]]],
                         ['m-activities', 'nav.activities', $activities],
                     ];
                 @endphp

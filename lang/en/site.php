@@ -11,7 +11,7 @@ return [
         'former_committee' => 'Former Committee',
         'former_employees' => 'Former Employees',
         'services' => 'Our Services',
-        'saving' => 'Saving Plans',
+        'saving' => 'Saving Services',
         'loans' => 'Loan Services',
         'calculators' => 'Financial Calculators',
         'activities' => 'Our Activities',

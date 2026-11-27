@@ -11,7 +11,7 @@ return [
         'former_committee' => 'पूर्व समिति',
         'former_employees' => 'पूर्व कर्मचारी',
         'services' => 'हाम्रा सेवाहरू',
-        'saving' => 'बचत योजना',
+        'saving' => 'बचत सेवा',
         'loans' => 'ऋण सेवा',
         'calculators' => 'वित्तीय क्यालकुलेटर',
         'activities' => 'हाम्रा गतिविधि',
