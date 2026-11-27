@@ -18,7 +18,13 @@ class ResourceRequest extends FormRequest
         $def = AdminResources::get((string) $this->route('resource'));
         abort_unless($def, 404);
 
-        return AdminResources::rules($def['fields'], $this->isMethod('PUT') || $this->isMethod('PATCH'));
+        $rules = AdminResources::rules($def['fields'], $this->isMethod('PUT') || $this->isMethod('PATCH'));
+
+        if ($this->route('resource') === 'website_notice' && $this->boolean('is_published')) {
+            $rules['expires_at'] .= '|after_or_equal:now';
+        }
+
+        return $rules;
     }
 
     public function attributes(): array

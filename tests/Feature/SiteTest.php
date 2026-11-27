@@ -245,6 +245,28 @@ class SiteTest extends TestCase
         $this->assertSame('नयाँ नेपाली सामग्री', $notice->fresh()->body_en);
     }
 
+    public function test_admin_cannot_publish_a_website_notice_after_its_end_date(): void
+    {
+        $this->travelTo(now()->setTime(12, 0));
+        $this->actingAs($this->admin());
+        $notice = Notice::create([
+            'type' => Notice::WEBSITE,
+            'title_en' => 'Expired website notice',
+            'published_at' => now()->subDay(),
+            'expires_at' => now()->subHour(),
+            'is_published' => false,
+        ]);
+
+        $this->put(route('admin.resource.update', ['website_notice', $notice->id]), [
+            'title_en' => 'Expired website notice',
+            'published_at' => now()->subDay()->format('Y-m-d\TH:i'),
+            'expires_at' => now()->subHour()->format('Y-m-d\TH:i'),
+            'is_published' => '1',
+        ])->assertInvalid(['expires_at' => 'after or equal to']);
+
+        $this->assertFalse($notice->fresh()->is_published);
+    }
+
     public function test_admin_crud_with_image_upload_and_cleanup(): void
     {
         $this->actingAs($this->admin());
