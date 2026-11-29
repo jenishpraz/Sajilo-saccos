@@ -257,7 +257,7 @@ class AdminResources
             'highlights' => [ListItem::HIGHLIGHT, 'Trust Highlights', 'Highlight'],
         ] as $key => [$type, $label, $singular]) {
             $defs[$key] = [
-                'label' => $label, 'singular' => $singular, 'group' => 'Website', 'icon' => 'target',
+                'label' => $label, 'singular' => $singular, 'group' => 'Website', 'icon' => ['objectives' => 'target', 'core_values' => 'heart', 'highlights' => 'verified', 'achievements' => 'trophy'][$key],
                 'model' => ListItem::class, 'scope' => ['type' => $type], 'order' => [['sort_order', 'asc'], ['id', 'asc']],
                 'columns' => [
                     ['name' => 'title_en', 'label' => 'Title', 'type' => 'text', 'sub' => 'title_ne'],
