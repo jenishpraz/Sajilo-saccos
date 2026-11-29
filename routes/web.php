@@ -104,8 +104,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::post('/messages/{message}/toggle-read', [Admin\MessageController::class, 'toggleRead'])->name('messages.toggle');
         Route::delete('/messages/{message}', [Admin\MessageController::class, 'destroy'])->name('messages.destroy');
 
-        Route::get('/translations', [Admin\TranslationController::class, 'index'])->name('translations.index');
-        Route::put('/translations', [Admin\TranslationController::class, 'update'])->name('translations.update');
+        Route::redirect('/translations', '/admin')->name('translations.index'); // TRANSLATIONS-HIDDEN
+        // Route::get('/translations', [Admin\TranslationController::class, 'index'])->name('translations.index');
+        // TRANSLATIONS-HIDDEN Route::put('/translations', [Admin\TranslationController::class, 'update'])->name('translations.update');
 
         Route::middleware('role:super_admin')->group(function () {
             Route::resource('users', Admin\UserController::class)->except('show');

@@ -620,7 +620,7 @@ class AdminResources
             ]],
             ['title' => 'System', 'items' => [
                 $res('categories'),
-                ['label' => 'Language & Content', 'route' => ['admin.translations.index', []], 'match' => 'admin/translations*', 'icon' => 'language'],
+                /* TRANSLATIONS-HIDDEN ['label' => 'Language & Content', 'route' => ['admin.translations.index', []], 'match' => 'admin/translations*', 'icon' => 'language'], */
                 ['label' => 'Admin Users', 'route' => ['admin.users.index', []], 'match' => 'admin/users*', 'icon' => 'shield', 'roles' => ['super_admin']],
                 ['label' => 'My Password', 'route' => ['admin.password.edit', []], 'match' => 'admin/password*', 'icon' => 'key'],
             ]],
