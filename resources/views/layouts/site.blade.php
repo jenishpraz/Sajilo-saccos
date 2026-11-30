@@ -45,10 +45,13 @@
 
     @include('partials.site.footer')
 
+    {{-- BACKTOP-HIDDEN
     <button type="button" data-back-top class="hidden fixed bottom-5 right-5 z-40 rounded-full bg-brand-600 p-3 text-white shadow-lg hover:bg-brand-700" aria-label="{{ ui('common.back_to_top') }}">
         <x-icon name="chevron-down" class="h-5 w-5 rotate-180" />
     </button>
+    --}}
     @if (request()->routeIs('home'))@include('partials.site.notice-popup')@endif
+    @if (request()->routeIs('home'))@include('partials.site.social-float')@endif
     @stack('scripts')
 </body>
 </html>
