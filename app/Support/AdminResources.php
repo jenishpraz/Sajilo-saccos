@@ -34,7 +34,7 @@ class AdminResources
         'handshake' => 'Handshake', 'chart' => 'Chart', 'building' => 'Building', 'award' => 'Award', 'calendar' => 'Calendar',
     ];
 
-    private const IMG = 'image|mimes:jpg,jpeg,png,webp|max:5120';
+    private const IMG = 'image|mimes:jpg,jpeg,png,webp';
 
     private const DOC = 'file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240';
 
@@ -60,9 +60,11 @@ class AdminResources
         ];
     }
 
-    private static function image(string $name, string $label, string $dir, bool $required = false, array $extra = []): array
+    private static function image(string $name, string $label, string $dir, bool $required = false, array $extra = [], ?int $maxKilobytes = 5120): array
     {
-        return self::f($name, 'image', $label, ($required ? 'required|' : 'nullable|').self::IMG, array_merge(['dir' => $dir, 'span' => 2, 'required' => $required], $extra));
+        $sizeRule = $maxKilobytes === null ? '' : '|max:'.$maxKilobytes;
+
+        return self::f($name, 'image', $label, ($required ? 'required|' : 'nullable|').self::IMG.$sizeRule, array_merge(['dir' => $dir, 'span' => 2, 'required' => $required], $extra));
     }
 
     private static function file(string $name, string $label, string $dir, bool $required = false): array
@@ -163,7 +165,7 @@ class AdminResources
             'fields' => [
                 ...self::bi('title', 'Headline', 'text', true),
                 ...self::bi('subtitle', 'Sub-headline', 'textarea', false, ['span' => 1, 'rows' => 3, 'max' => 500]),
-                self::image('image', 'Banner image', 'banners', true, ['help' => 'Wide image recommended (about 1920×900). Optimised automatically.']),
+                self::image('image', 'Banner image', 'banners', true, ['help' => 'Wide image recommended (about 1920×900). Optimised automatically.'], null),
                 ...self::bi('button_text', 'Primary button text', 'text', false, ['max' => 60]),
                 self::f('button_url', 'url', 'Primary button link', 'nullable|string|max:300', ['locked_on_edit' => true, 'help' => 'e.g. /become-a-member or https://…']),
                 ...self::bi('button2_text', 'Secondary button text', 'text', false, ['max' => 60]),

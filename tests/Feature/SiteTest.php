@@ -292,6 +292,51 @@ class SiteTest extends TestCase
         $this->assertFalse(File::exists(MediaService::absolutePath($path))); // no orphaned file
     }
 
+    public function test_admin_can_upload_banner_images_larger_than_five_megabytes_in_all_banner_flows(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.resource.store', 'banners'), [
+            'title_en' => 'Banner to update',
+            'image' => UploadedFile::fake()->image('banner.jpg', 1200, 600),
+        ])->assertRedirect(route('admin.resource.index', 'banners'));
+
+        $banner = Banner::where('title_en', 'Banner to update')->firstOrFail();
+
+        $this->put(route('admin.resource.update', ['banners', $banner->id]), [
+            'title_en' => 'Large banner',
+            'image' => UploadedFile::fake()->image('banner.jpg', 1200, 600)->size(5121),
+            'extra_images' => [
+                UploadedFile::fake()->image('extra.png', 1200, 600)->size(5121),
+            ],
+        ])->assertRedirect();
+
+        $this->assertTrue(File::isFile(MediaService::absolutePath($banner->fresh()->image)));
+        $extraImagePath = $banner->fresh()->extra_images[0];
+        $this->assertTrue(File::isFile(MediaService::absolutePath($extraImagePath)));
+
+        $this->post(route('admin.banners.bulk.store'), [
+            'images' => [
+                UploadedFile::fake()->image('bulk.webp', 1200, 600)->size(5121),
+            ],
+        ])->assertRedirect(route('admin.resource.index', 'banners'));
+
+        $bulkBanner = Banner::where('title_en', 'Bulk')->firstOrFail();
+        $this->assertTrue(File::isFile(MediaService::absolutePath($bulkBanner->image)));
+    }
+
+    public function test_admin_rejects_non_image_banner_uploads(): void
+    {
+        $this->actingAs($this->admin());
+
+        $this->post(route('admin.resource.store', 'banners'), [
+            'title_en' => 'Invalid banner',
+            'image' => UploadedFile::fake()->create('not-an-image.txt', 10, 'text/plain'),
+        ])->assertInvalid(['image' => 'image']);
+
+        $this->assertDatabaseMissing('banners', ['title_en' => 'Invalid banner']);
+    }
+
     public function test_admin_can_create_update_toggle_and_delete_popup_notice_image(): void
     {
         $this->actingAs($this->admin());

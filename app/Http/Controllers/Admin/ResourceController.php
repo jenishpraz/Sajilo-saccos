@@ -90,7 +90,7 @@ class ResourceController extends Controller
         $data = $this->payload($request, $def, $model);
 
         if ($resource === 'banners') {
-            $request->validate(['extra_images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120']]);
+            $request->validate(['extra_images.*' => ['image', 'mimes:jpg,jpeg,png,webp']]);
             $extras = (array) ($model->extra_images ?? []);
             foreach ((array) $request->input('remove_extra', []) as $p) {
                 $k = array_search($p, $extras, true);

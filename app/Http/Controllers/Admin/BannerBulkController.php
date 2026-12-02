@@ -19,7 +19,7 @@ class BannerBulkController extends Controller
     {
         $request->validate([
             'images' => ['required', 'array', 'max:20'],
-            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp', 'max:5120'],
+            'images.*' => ['image', 'mimes:jpg,jpeg,png,webp'],
         ]);
         $order = (int) Banner::max('sort_order');
         $n = 0;
