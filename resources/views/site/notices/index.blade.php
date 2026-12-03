@@ -6,6 +6,7 @@
 <x-page-hero :title="$title" :crumbs="[[ui('nav.notices'), null]]" />
 <section class="section">
     <div class="container-x max-w-4xl">
+@if (optional($categories->firstWhere('id', request('category')))->name_en === 'Reports')<div class="mb-6 text-center"><a href="{{ route('reports.compare') }}" class="badge px-4 py-2 text-sm !bg-brand-600 !text-white">Compare Reports</a></div>@endif
         <form method="GET" action="{{ route($route) }}" class="mb-8 grid gap-3 sm:grid-cols-[1fr_14rem_auto]">
             <label class="sr-only" for="q">{{ ui('common.search') }}</label>
             <input id="q" type="search" name="q" value="{{ request('q') }}" placeholder="{{ ui('common.search') }}…" class="field">

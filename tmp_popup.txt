@@ -1,0 +1,36 @@
+resources\views\layouts\site.blade.php:53: @if (request()->routeIs('home'))@include('partials.site.notice-popup')@endif
+resources\views\partials\site\header.blade.php:57: <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link
+resources\views\partials\site\header.blade.php:85: <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link
+resources\views\partials\site\header.blade.php:100: <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link
+resources\views\partials\site\header.blade.php:113: <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link
+resources\views\partials\site\header.blade.php:125: <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link
+resources\views\partials\site\notice-popup.blade.php:1: @if ($popupNotice)
+resources\views\partials\site\notice-popup.blade.php:3: data-notice-popup
+resources\views\partials\site\notice-popup.blade.php:4: aria-labelledby="notice-popup-title"
+resources\views\partials\site\notice-popup.blade.php:5: @if ($popupNotice->tr('body')) aria-describedby="notice-popup-description" @endif
+resources\views\partials\site\notice-popup.blade.php:6: class="notice-popup-dialog relative m-auto max-h-[calc(100dvh-1rem)] w-[calc(100%-1rem)] max-w-4xl o
+resources\views\partials\site\notice-popup.blade.php:10: data-notice-popup-close
+resources\views\partials\site\notice-popup.blade.php:12: class="notice-popup-close absolute right-2 top-2 z-10 inline-flex h-9 w-9 items-center justify-cente
+resources\views\partials\site\notice-popup.blade.php:15: <div class="notice-popup-scroll max-h-[calc(100dvh-1rem)] overflow-y-auto rounded-2xl sm:max-h-[calc
+resources\views\partials\site\notice-popup.blade.php:17: :title="$popupNotice->title()"
+resources\views\partials\site\notice-popup.blade.php:18: :body="$popupNotice->tr('body')"
+resources\views\partials\site\notice-popup.blade.php:19: :image="$popupNotice->image ? public_url($popupNotice->image) : null"
+resources\views\partials\site\notice-popup.blade.php:20: :notice-logo="$popupNotice->notice_logo"
+resources\views\partials\site\notice-popup.blade.php:21: :cooperative-name="$popupNotice->cooperative_name"
+resources\views\partials\site\notice-popup.blade.php:22: :cooperative-tagline="$popupNotice->cooperative_tagline"
+resources\views\partials\site\notice-popup.blade.php:23: :header-text="$popupNotice->header_text"
+resources\views\partials\site\notice-popup.blade.php:24: :signature-name="$popupNotice->signature_name"
+resources\views\partials\site\notice-popup.blade.php:25: :signature-designation="$popupNotice->signature_designation"
+resources\views\partials\site\notice-popup.blade.php:26: :footer-text="$popupNotice->footer_text"
+resources\views\partials\site\notice-popup.blade.php:27: :contact-address="$popupNotice->contact_address"
+resources\views\partials\site\notice-popup.blade.php:28: :contact-phone="$popupNotice->contact_phone"
+resources\views\partials\site\notice-popup.blade.php:29: :contact-email="$popupNotice->contact_email"
+resources\views\partials\site\notice-popup.blade.php:30: :contact-website="$popupNotice->contact_website"
+resources\views\partials\site\notice-popup.blade.php:31: title-id="notice-popup-title"
+resources\views\partials\site\notice-popup.blade.php:32: body-id="notice-popup-description"
+app\Http\Controllers\Site\DownloadController.php:52: public function file(Download $download)
+app\Providers\AppServiceProvider.php:53: $view->with('popupNotice', Notice::current()
+app\Support\AdminResources.php:70: private static function file(string $name, string $label, string $dir, bool $required = false): arra
+app\Support\AdminResources.php:209: self::image('image', 'Popup image (optional)', 'notices'),
+app\Support\AdminResources.php:423: self::image('image', 'Popup image (optional)', 'notices'),
+app\Support\helpers.php:109: function public_url(?string $path): ?string

@@ -115,3 +115,12 @@ Route::prefix('admin')->name('admin.')->group(function () {
         });
     });
 });
+
+Route::middleware('web')->get('/compare-reports', function () {
+    $reports = App\Models\Notice::published()
+        ->whereIn('category_id', App\Models\Category::where('type', 'notice')->where('name_en', 'Reports')->pluck('id'))
+        ->orderByDesc('published_at')->orderByDesc('id')->get()
+        ->map(fn ($n) => ['id' => $n->id, 'title' => $n->title(), 'date' => ($n->published_at ?? $n->created_at)?->format('d M Y'),
+            'url' => $n->attachment && str_ends_with(strtolower($n->attachment), '.pdf') ? parse_url(public_url($n->attachment), PHP_URL_PATH) : null]);
+    return view('site.notices.compare', compact('reports'));
+})->name('reports.compare');
