@@ -1,0 +1,115 @@
+﻿--- ROUTES
+Route::prefix('human-resources')->group(function () {
+Route::get('/board-members', [Site\PeopleController::class, 'board'])->name('people.board');
+Route::get('/advisors', [Site\PeopleController::class, 'advisors'])->name('people.advisors');
+Route::get('/notice-board', [Site\NoticeController::class, 'general'])->name('notices.index');
+| Admin dashboard
+Route::get('/', Admin\DashboardController::class)->name('dashboard');
+--- CONTROLLER
+PeopleController.php
+<?php
+
+namespace App\Http\Controllers\Site;
+
+use App\Http\Controllers\Controller;
+use App\Models\Person;
+use App\Support\Committee;
+
+class PeopleController extends Controller
+{
+    public function board()
+    {
+        $people = Person::active()->inGroup(Person::BOARD)->ordered()->get()->groupBy('section');
+
+        // Known sections first (in PDF order), then any custom ones.
+        $sections = [];
+        foreach (array_keys(Committee::SECTIONS) as $key) {
+            if ($people->has($key)) {
+                $sections[$key] = $people[$key];
+            }
+        }
+        foreach ($people as $key => $list) {
+            if (! isset($sections[$key])) {
+                $sections[$key ?: 'other'] = $list;
+            }
+        }
+
+        return view('site.people.board', compact('sections'));
+    }
+
+    public function employees()
+    {
+        return $this->grid(Person::EMPLOYEE, 'people.employees', 'employees');
+    }
+
+    public function team()
+    {
+        $sections = $this->board()->getData()['sections'];
+        $staff = Person::active()->inGroup(Person::EMPLOYEE)->ordered()->get();
+        $advisors = Person::active()->inGroup(Person::ADVISOR)->ordered()->get();
+
+        return view('site.people.team', compact('sections', 'staff', 'advisors'));
+    }
+
+    public function advisors()
+    {
+        return $this->grid(Person::ADVISOR, 'people.advisors', 'advisors');
+    }
+
+    public function formerCommittee()
+    {
+        return $this->grid(Person::FORMER_COMMITTEE, 'people.former_committee', 'former-committee');
+    }
+
+    public function formerEmployees()
+    {
+        return $this->grid(Person::FORMER_EMPLOYEE, 'people.former_employees', 'former-employees');
+    }
+
+    private function grid(string $group, string $titleKey, string $slug)
+    {
+        $people = Person::active()->inGroup($group)->ordered()->paginate(24);
+
+        return view('site.people.grid', ['people' => $people, 'titleKey' => $titleKey, 'slug' => $slug]);
+    }
+}
+--- CODE REFERENCES
+AuthController.php:18: return redirect()->route('admin.dashboard');
+AuthController.php:49: return redirect()->intended(route('admin.dashboard'));
+AuthController.php:80: return redirect()->route('admin.dashboard')->with('success', 'Your password has been changed.');
+DashboardController.php:15: class DashboardController extends Controller
+DashboardController.php:24: ['label' => 'Board members', 'value' => Person::inGroup(Person::BOARD)->count(), 'sub' => Person::inGroup(Person::EMPLOYEE)->count().' employees', 'icon' => 'users', 'route' => route('admin.resource.index', 'board')],
+DashboardController.php:49: return view('admin.dashboard', [
+HomeController.php:35: 'board' => Person::active()->inGroup(Person::BOARD)->where('section', 'board')->ordered()->take(8)->get(),
+PeopleController.php:11: public function board()
+PeopleController.php:13: $people = Person::active()->inGroup(Person::BOARD)->ordered()->get()->groupBy('section');
+PeopleController.php:28: return view('site.people.board', compact('sections'));
+PeopleController.php:38: $sections = $this->board()->getData()['sections'];
+PeopleController.php:40: $advisors = Person::active()->inGroup(Person::ADVISOR)->ordered()->get();
+PeopleController.php:42: return view('site.people.team', compact('sections', 'staff', 'advisors'));
+PeopleController.php:45: public function advisors()
+PeopleController.php:47: return $this->grid(Person::ADVISOR, 'people.advisors', 'advisors');
+SitemapController.php:18: route('home'), route('about'), route('people.board'), route('people.employees'),
+Person.php:9: public const BOARD = 'board';
+Person.php:17: public const ADVISOR = 'advisor';
+AdminResources.php:115: 'options' => Committee::options(), 'help' => 'Controls the group this person appears under on the Board Members page.',
+AdminResources.php:302: $defs['board'] = self::people(Person::BOARD, 'Board Members & Committees', 'Board member', true, false);
+AdminResources.php:304: $defs['advisors'] = self::people(Person::ADVISOR, 'Advisors', 'Advisor', false, false);
+AdminResources.php:394: 'notices' => [Notice::GENERAL, 'News Board', 'News item'],
+AdminResources.php:596: ['label' => 'Dashboard', 'route' => ['admin.dashboard', []], 'match' => 'admin', 'icon' => 'dashboard'],
+AdminResources.php:612: $res('board'), $res('employees'), $res('advisors'), /* FORMER-HIDDEN $res('former_committee'), $res('former_employees'), */
+AdminResources.php:618: $res('notices'), ['label' => 'News Board Menu', 'route' => ['admin.resource.index', ['resource' => 'categories', 'type' => 'notice']], 'match' => 'admin/r/categories/none', 'icon' => 'tag'], /* AUCTION-HIDDEN $res('auction_notices'), */ $res('photos'), $res('videos'), $res('events'), $res('calendar'), $res('downloads'),
+Committee.php:12: 'advisors' => ['en' => 'Advisors', 'ne' => 'सल्लाहकार'],
+Committee.php:13: 'board' => ['en' => 'Board of Directors', 'ne' => 'सञ्चालक समिति'],
+home.blade.php:14: @include('site.home.board')
+board.blade.php:1: @if ($board->isNotEmpty())
+board.blade.php:4: <x-section-head :eyebrow="ui('nav.hr')" :title="ui('home.board_title')" :href="route('people.board')" :cta="ui('common.view_all')" />
+board.blade.php:6: @foreach ($board as $p)<div class="reveal"><x-person-card :person="$p" :zoom="true" /></div>@endforeach
+compare.blade.php:5: <x-page-hero title="Compare Reports" :crumbs="[['News Board', null]]" />
+board.blade.php:2: @section('title', ui('nav.board'))
+board.blade.php:5: <x-page-hero :title="ui('nav.board')" :subtitle="ui('people.board_sub')" :crumbs="[[ui('nav.hr'), null]]" />
+team.blade.php:10: <div id="board-members" class="scroll-mt-28">
+team.blade.php:11: <h2 class="mb-8 text-2xl font-extrabold sm:text-3xl">{{ ui('nav.board') }}</h2>
+team.blade.php:28: @foreach ([['staff', 'nav.employees', $staff], ['advisors', 'nav.advisors', $advisors]] as [$id, $label, $list])
+team.blade.php:42: @if (! count($sections) && $staff->isEmpty() && $advisors->isEmpty())
+
