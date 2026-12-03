@@ -1,7 +1,15 @@
 @php
     $link = fn ($routeName, $label, $patterns = null) => ['label' => ui($label), 'url' => route($routeName), 'active' => request()->routeIs($patterns ?? $routeName)];
+    $about = [
+        ['label' => ui('nav.about'), 'url' => route('about'), 'active' => request()->routeIs('about')],
+        ['label' => ui('nav.team'), 'url' => route('team'), 'active' => request()->routeIs('team', 'people.*'), 'children' => [$link('people.board', 'nav.board'), $link('people.employees', 'nav.employees'), $link('people.advisors', 'nav.advisors')]],
+    ];
+    $activitiesNav = [$link('events.index', 'nav.events', 'events.*')];
+    $galleryNav = [
+        $link('gallery.photos', 'nav.photos'), $link('gallery.videos', 'nav.videos'), $link('calendar', 'nav.calendar'),
+    ];
     $hr = [
-        $link('people.board', 'nav.board'), $link('people.employees', 'nav.employees'),
+        $link('people.board', 'nav.board'), $link('people.employees', 'nav.employees'), $link('people.advisors', 'nav.advisors'),
     ];
     $activities = [
         $link('gallery.photos', 'nav.photos'), $link('gallery.videos', 'nav.videos'),
@@ -38,19 +46,33 @@
         <nav class="hidden min-w-0 items-center justify-between gap-4 min-[1100px]:flex" aria-label="{{ ui('common.main_menu') }}">
             <div class="flex min-w-0 items-center justify-start gap-1 xl:gap-1.5">
             <a href="{{ route('home') }}" @class(['nav-link', 'active' => request()->routeIs('home')])>{{ ui('nav.home') }}</a>
-            <a href="{{ route('about') }}" @class(['nav-link', 'active' => request()->routeIs('about')])>{{ ui('nav.about') }}</a>
+            
 
             @foreach ([
-                ['nav.hr', $hr, request()->routeIs('people.*')],
-                ['nav.activities', $activities, request()->routeIs('gallery.*', 'events.*', 'calendar')],
+                ['nav.about', $about, request()->routeIs('about', 'team', 'people.*')],
+                
+                ['nav.activities', $activitiesNav, request()->routeIs('events.*')],
             ] as [$label, $children, $active])
                 <div class="group relative" data-dropdown>
                     <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link', 'active' => $active])>
                         {{ ui($label) }}<x-icon name="chevron-down" class="h-3.5 w-3.5 shrink-0 transition group-hover:rotate-180" />
                     </button>
                     <div class="invisible absolute left-0 top-full z-50 w-60 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-[.is-open]:visible group-[.is-open]:translate-y-0 group-[.is-open]:opacity-100">
-                        <ul class="overflow-hidden rounded-2xl border border-brand-100 bg-white p-2 shadow-xl shadow-brand-900/10">
+                        <ul class="{{ collect($children)->contains(fn ($c) => ! empty($c['children'])) ? '' : 'overflow-hidden' }} rounded-2xl border border-brand-100 bg-white p-2 shadow-xl shadow-brand-900/10">
                             @foreach ($children as $c)
+                                @if (! empty($c['children']))
+                                    <li class="group/sub relative">
+                                        <a href="{{ $c['url'] }}" @class(['flex items-center justify-between gap-2 rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => $c['active']])>{{ $c['label'] }}<x-icon name="chevron-down" class="h-3.5 w-3.5 shrink-0 -rotate-90" /></a>
+                                        <div class="invisible absolute -top-2 left-full z-50 w-56 pl-2 opacity-0 transition group-hover/sub:visible group-hover/sub:opacity-100 group-focus-within/sub:visible group-focus-within/sub:opacity-100">
+                                            <ul class="rounded-2xl border border-brand-100 bg-white p-2 shadow-xl shadow-brand-900/10">
+                                                @foreach ($c['children'] as $cc)
+                                                    <li><a href="{{ $cc['url'] }}" @class(['block rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => $cc['active']])>{{ $cc['label'] }}</a></li>
+                                                @endforeach
+                                            </ul>
+                                        </div>
+                                    </li>
+                                    @continue
+                                @endif
                                 <li><a href="{{ $c['url'] }}" @class(['block rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'text-brand-700 bg-brand-50' => $c['active'], 'text-slate-700' => ! $c['active']])>{{ $c['label'] }}</a></li>
                             @endforeach
                         </ul>
@@ -99,6 +121,19 @@
                 </div>
             </div>
 
+            <div class="group relative" data-dropdown>
+                <button type="button" data-dropdown-btn aria-haspopup="true" aria-expanded="false" @class(['nav-link', 'active' => request()->routeIs('gallery.*', 'calendar')])>
+                    {{ ui('nav.gallery') }}<x-icon name="chevron-down" class="h-3.5 w-3.5 shrink-0 transition group-hover:rotate-180" />
+                </button>
+                <div class="invisible absolute right-0 top-full z-50 w-56 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-[.is-open]:visible group-[.is-open]:translate-y-0 group-[.is-open]:opacity-100">
+                    <ul class="overflow-hidden rounded-2xl border border-brand-100 bg-white p-2 shadow-xl shadow-brand-900/10">
+                        @foreach ($galleryNav as $c)
+                            <li><a href="{{ $c['url'] }}" @class(['block rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => $c['active'], 'text-slate-700' => ! $c['active']])>{{ $c['label'] }}</a></li>
+                        @endforeach
+                    </ul>
+                </div>
+            </div>
+
             <a href="{{ route('contact') }}" @class(['nav-link', 'active' => request()->routeIs('contact')])>{{ ui('nav.contact') }}</a>
             </div>
             <a href="{{ route('membership.create') }}" class="btn btn-primary whitespace-nowrap rounded-full shadow-md shadow-brand-600/25 hover:-translate-y-0.5">{{ ui('nav.member') }}</a>
@@ -114,13 +149,15 @@
         <nav class="container-x py-4" aria-label="{{ ui('common.main_menu') }}">
             <ul class="space-y-1 text-base font-semibold">
                 <li><a class="block rounded-xl px-3 py-2.5 hover:bg-brand-50" href="{{ route('home') }}">{{ ui('nav.home') }}</a></li>
-                <li><a class="block rounded-xl px-3 py-2.5 hover:bg-brand-50" href="{{ route('about') }}">{{ ui('nav.about') }}</a></li>
+                
 
                 @php
                     $mobileGroups = [
-                        ['m-hr', 'nav.hr', $hr],
+                        ['m-about', 'nav.about', $about],
+                        
                         ['m-services', 'nav.services', [['label' => ui('nav.saving'), 'url' => route('saving.index')], ['label' => ui('nav.loans'), 'url' => route('loans.index')]]],
-                        ['m-activities', 'nav.activities', $activities],
+                        ['m-activities', 'nav.activities', $activitiesNav],
+                        ['m-gallery', 'nav.gallery', $galleryNav],
                     ];
                 @endphp
                 @foreach ($mobileGroups as [$id, $label, $children])
@@ -130,6 +167,14 @@
                         </button>
                         <ul id="{{ $id }}" class="mb-1 ml-3 hidden space-y-0.5 border-l-2 border-brand-100 pl-3 text-sm font-medium">
                             @foreach ($children as $c)
+                                @if (! empty($c['children']))
+                                    <li><a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700" href="{{ $c['url'] }}">{{ $c['label'] }}</a>
+                                        <ul class="ml-3 space-y-0.5 border-l-2 border-brand-100 pl-3">
+                                            @foreach ($c['children'] as $cc)<li><a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700" href="{{ $cc['url'] }}">{{ $cc['label'] }}</a></li>@endforeach
+                                        </ul>
+                                    </li>
+                                    @continue
+                                @endif
                                 <li><a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700" href="{{ $c['url'] }}">{{ $c['label'] }}</a></li>
                             @endforeach
                         </ul>

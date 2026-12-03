@@ -14,6 +14,8 @@ class Person extends ContentModel
 
     public const FORMER_EMPLOYEE = 'former_employee';
 
+    public const ADVISOR = 'advisor';
+
     protected $table = 'people';
 
     protected array $fileFields = ['photo'];

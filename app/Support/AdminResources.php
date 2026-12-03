@@ -301,6 +301,7 @@ class AdminResources
 
         $defs['board'] = self::people(Person::BOARD, 'Board Members & Committees', 'Board member', true, false);
         $defs['employees'] = self::people(Person::EMPLOYEE, 'Staff', 'Staff member', false, false);
+        $defs['advisors'] = self::people(Person::ADVISOR, 'Advisors', 'Advisor', false, false);
         $defs['former_committee'] = self::people(Person::FORMER_COMMITTEE, 'Former Committee', 'Former committee member', false, true);
         $defs['former_employees'] = self::people(Person::FORMER_EMPLOYEE, 'Former Employees', 'Former employee', false, true);
 
@@ -608,7 +609,7 @@ class AdminResources
                 // SEO-HIDDEN ['label' => 'SEO Settings', 'route' => ['admin.settings.edit', ['section' => 'seo']], 'match' => 'admin/settings/seo', 'icon' => 'search'],
             ]],
             ['title' => 'Sajilo Teams   ', 'items' => [
-                $res('board'), $res('employees'), /* FORMER-HIDDEN $res('former_committee'), $res('former_employees'), */
+                $res('board'), $res('employees'), $res('advisors'), /* FORMER-HIDDEN $res('former_committee'), $res('former_employees'), */
             ]],
             ['title' => 'Services', 'items' => [
                 $res('saving_plans'), $res('loan_services'), /* BRANCHES-HIDDEN $res('branches'), */

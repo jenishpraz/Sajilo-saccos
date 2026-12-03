@@ -13,10 +13,12 @@ Route::get('/lang/{locale}', Site\LocaleController::class)->whereIn('locale', ['
 
 Route::get('/', Site\HomeController::class)->name('home');
 Route::get('/about-us', Site\PageController::class)->name('about');
+Route::get('/sajilo-team', [Site\PeopleController::class, 'team'])->name('team');
 
 Route::prefix('human-resources')->group(function () {
     Route::get('/board-members', [Site\PeopleController::class, 'board'])->name('people.board');
     Route::get('/current-employees', [Site\PeopleController::class, 'employees'])->name('people.employees');
+        Route::get('/advisors', [Site\PeopleController::class, 'advisors'])->name('people.advisors');
     Route::get('/former-committee', [Site\PeopleController::class, 'formerCommittee'])->name('people.former-committee');
     Route::get('/former-employees', [Site\PeopleController::class, 'formerEmployees'])->name('people.former-employees');
 });

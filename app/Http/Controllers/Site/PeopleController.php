@@ -33,6 +33,20 @@ class PeopleController extends Controller
         return $this->grid(Person::EMPLOYEE, 'people.employees', 'employees');
     }
 
+    public function team()
+    {
+        $sections = $this->board()->getData()['sections'];
+        $staff = Person::active()->inGroup(Person::EMPLOYEE)->ordered()->get();
+        $advisors = Person::active()->inGroup(Person::ADVISOR)->ordered()->get();
+
+        return view('site.people.team', compact('sections', 'staff', 'advisors'));
+    }
+
+    public function advisors()
+    {
+        return $this->grid(Person::ADVISOR, 'people.advisors', 'advisors');
+    }
+
     public function formerCommittee()
     {
         return $this->grid(Person::FORMER_COMMITTEE, 'people.former_committee', 'former-committee');
