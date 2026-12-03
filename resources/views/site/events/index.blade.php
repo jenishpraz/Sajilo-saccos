@@ -5,14 +5,15 @@
 <x-page-hero :title="ui('nav.events')" :crumbs="[[ui('nav.activities'), null]]" />
 <section class="section">
     <div class="container-x">
-        <div class="mb-8 flex flex-wrap items-center gap-2">
+        <style>@media (min-width:1280px){.event-filters.flex-wrap{flex-wrap:nowrap;gap:6px}.event-filters .badge{padding-left:.7rem;padding-right:.7rem;white-space:nowrap}}</style>
+        <div class="event-filters mb-8 flex flex-wrap items-center gap-2">
             @foreach ([null => 'common.all', 'upcoming' => 'events.upcoming', 'past' => 'events.past'] as $key => $label)
                 <a href="{{ route('events.index', array_filter(['when' => $key, 'category' => request('category')])) }}" @class(['badge px-4 py-1.5 text-sm', '!bg-brand-600 !text-white' => (string) $when === (string) $key, 'badge-gray hover:bg-brand-100' => (string) $when !== (string) $key])>{{ ui($label) }}</a>
             @endforeach
             @if ($categories->isNotEmpty())
                 <span class="mx-2 hidden h-5 w-px bg-slate-300 sm:block"></span>
                 @foreach ($categories as $c)
-                    <a href="{{ route('events.index', array_filter(['when' => $when, 'category' => request('category') == $c->id ? null : $c->id])) }}" @class(['badge px-4 py-1.5 text-sm', '!bg-brand-600 !text-white' => request('category') == $c->id, 'badge-gray hover:bg-brand-100' => request('category') != $c->id])>{{ $c->name() }}</a>
+                    <a href="{{ route('events.index', array_filter(['category' => request('category') == $c->id ? null : $c->id])) }}" @class(['badge px-4 py-1.5 text-sm', '!bg-brand-600 !text-white' => request('category') == $c->id, 'badge-gray hover:bg-brand-100' => request('category') != $c->id])>{{ $c->name() }}</a>
                 @endforeach
             @endif
         </div>
