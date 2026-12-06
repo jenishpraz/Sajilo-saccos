@@ -57,6 +57,9 @@ Route::post('/contact-us', [Site\ContactController::class, 'store'])->middleware
 Route::get('/become-a-member', [Site\MembershipController::class, 'create'])->name('membership.create');
 Route::post('/become-a-member', [Site\MembershipController::class, 'store'])->middleware('throttle:6,1')->name('membership.store');
 Route::get('/become-a-member/thank-you', [Site\MembershipController::class, 'thanks'])->name('membership.thanks');
+Route::get('/apply-for-loan', [Site\LoanApplicationController::class, 'create'])->name('loan.apply');
+Route::post('/apply-for-loan', [Site\LoanApplicationController::class, 'store'])->middleware('throttle:6,1')->name('loan.store');
+Route::get('/apply-for-loan/thank-you', [Site\LoanApplicationController::class, 'thanks'])->name('loan.thanks');
 
 Route::get('/sitemap.xml', [Site\SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [Site\SitemapController::class, 'robots'])->name('robots');
@@ -100,6 +103,9 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::put('/applications/{application}', [Admin\ApplicationController::class, 'update'])->name('applications.update');
         Route::get('/applications/{application}/document', [Admin\ApplicationController::class, 'document'])->name('applications.document');
         Route::delete('/applications/{application}', [Admin\ApplicationController::class, 'destroy'])->name('applications.destroy');
+        Route::get('/loan-applications', [Admin\LoanApplicationController::class, 'index'])->name('loan-applications.index');
+        Route::get('/loan-applications/{loanApplication}', [Admin\LoanApplicationController::class, 'show'])->name('loan-applications.show');
+        Route::put('/loan-applications/{loanApplication}', [Admin\LoanApplicationController::class, 'update'])->name('loan-applications.update');
 
         Route::get('/messages', [Admin\MessageController::class, 'index'])->name('messages.index');
         Route::get('/messages/{message}', [Admin\MessageController::class, 'show'])->name('messages.show');

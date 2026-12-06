@@ -620,6 +620,7 @@ class AdminResources
             ]],
             ['title' => 'Inbox', 'items' => [
                 ['label' => 'Membership Applications', 'route' => ['admin.applications.index', []], 'match' => 'admin/applications*', 'icon' => 'users', 'badge' => 'applications'],
+                ['label' => 'Loan Applications', 'route' => ['admin.loan-applications.index', []], 'match' => 'admin/loan-applications*', 'icon' => 'users'],
                 ['label' => 'Contact Messages', 'route' => ['admin.messages.index', []], 'match' => 'admin/messages*', 'icon' => 'mail', 'badge' => 'messages'],
             ]],
             ['title' => 'System', 'items' => [
@@ -665,7 +666,7 @@ class AdminResources
                     self::image('banner_notices', 'News Board banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on News, Reports, Auction notices, Compare Reports and each notice.']),
                     self::image('banner_gallery', 'Gallery banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on Photos, Videos and Calendar.']),
                     self::image('banner_downloads', 'Downloads banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on all Downloads pages.']),
-                    self::image('banner_contact', 'Contact Us banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Contact page.']),
+                    self::image('banner_loan_apply', 'Apply for a Loan banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Apply for a Loan page and its thank-you page.']), self::image('banner_contact', 'Contact Us banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Contact page.']),
                     self::image('banner_membership', 'Become a Member banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the membership page.']),
                     /* BRANCHES-HIDDEN self::image('banner_branches', 'Branches banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Branches page.']), */
                 ],

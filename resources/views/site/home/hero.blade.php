@@ -13,7 +13,7 @@
                         @if ($b->tr('subtitle'))<p class="mt-4 max-w-xl text-base text-brand-50 sm:text-lg">{{ $b->tr('subtitle') }}</p>@endif
                         <div class="mt-8 flex flex-wrap gap-3">
                             @if ($b->tr('button_text') && $b->button_url)<a href="{{ safe_url($b->button_url) }}" class="btn btn-accent px-6 py-3">{{ $b->tr('button_text') }}</a>@endif
-                            @if ($b->tr('button2_text') && $b->button2_url)<a href="{{ safe_url($b->button2_url) }}" class="btn btn-ghost-light px-6 py-3">{{ $b->tr('button2_text') }}</a>@endif
+                            @if ($b->tr('button2_text') && $b->button2_url)<a href="{{ safe_url($b->button2_url) }}" class="btn btn-ghost-light px-6 py-3 {{ str_contains((string) $b->button2_url, 'apply-for-loan') ? 'loan-cta' : '' }}">{{ $b->tr('button2_text') }}</a>@endif
                         </div>
                     </div>
                 </div>
@@ -31,7 +31,7 @@
                         <p class="mt-4 max-w-xl text-base text-brand-50 sm:text-lg">{{ ui('home.default_subtitle') }}</p>
                         <div class="mt-8 flex flex-wrap gap-3">
                             <a href="{{ route('membership.create') }}" class="btn btn-accent px-6 py-3">{{ ui('nav.member') }}</a>
-                            <a href="{{ route('saving.index') }}" class="btn btn-ghost-light px-6 py-3">{{ ui('nav.saving') }}</a>
+                            <a href="{{ route('loan.apply') }}" class="btn btn-ghost-light loan-cta px-6 py-3">{{ app()->getLocale() === 'ne' ? "\u{090B}\u{0923}\u{0915}\u{094B} \u{0932}\u{093E}\u{0917}\u{093F} \u{0906}\u{0935}\u{0947}\u{0926}\u{0928} \u{0926}\u{093F}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}" : 'Apply for a Loan' }}</a>
                         </div>
                     </div>
                 </div>
@@ -49,3 +49,14 @@
         </div>
     @endif
 </section>
+
+<style>
+.btn.loan-cta{gap:8px;font-weight:700;letter-spacing:.2px;background:#fff!important;color:#0f3d23!important;border:1.5px solid #fff!important;box-shadow:0 6px 16px rgba(0,0,0,.18);transition:transform .25s ease,box-shadow .25s ease}
+.btn.loan-cta::after{content:"\2192";display:inline-block;color:#0f3d23;transition:transform .25s ease}
+.btn.loan-cta:hover,.btn.loan-cta:focus-visible{background:#fff!important;color:#0f3d23!important;border-color:#fff!important;transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.26)}
+.btn.loan-cta:hover::after,.btn.loan-cta:focus-visible::after{transform:translateX(5px)}
+.btn.loan-cta:active{transform:translateY(0) scale(.97);box-shadow:0 3px 8px rgba(0,0,0,.2);transition-duration:.08s}
+.btn.loan-cta:focus-visible{outline:2px solid #e0a526;outline-offset:3px}
+@media (max-width:480px){.btn.loan-cta{padding-left:1.1rem;padding-right:1.1rem;font-size:15px}}
+@media (prefers-reduced-motion:reduce){.btn.loan-cta,.btn.loan-cta::after{transition:none}}
+</style>
