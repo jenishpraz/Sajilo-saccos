@@ -27,10 +27,35 @@
             <div class="sm:col-span-2"><dt class="text-xs font-bold text-slate-500">Supporting document</dt>
                 <dd class="mt-1">@if ($application->document)<a href="{{ route('admin.applications.document', $application) }}" class="btn btn-outline btn-sm"><x-icon name="download" class="h-4 w-4" />Download document</a>@else —@endif</dd></div>
         </dl>
-        <p class="mt-6 text-xs text-slate-400">IP address {{ $application->ip_address ?: 'unknown' }}</p>
+        @foreach (['voter_id_document' => 'Voter ID copy', 'passport_document' => 'Passport copy'] as $col => $lbl)@if ($application->$col)<div class="sm:col-span-2"><dt class="text-xs font-bold text-slate-500">{{ $lbl }}</dt><dd class="mt-1"><a href="{{ route('admin.applications.document', [$application, 'type' => $col]) }}" class="btn btn-outline btn-sm"><x-icon name="download" class="h-4 w-4" />Download {{ strtolower($lbl) }}</a></dd></div>@endif @endforeach
+<p class="mt-6 text-xs text-slate-400">IP address {{ $application->ip_address ?: 'unknown' }}</p>
     </div>
 
-    <div class="space-y-6">
+    @php $d = $application->details ?? []; $mf = \App\Support\MembershipForm::steps(); $lab = fn ($f, $v) => is_array($v) ? implode(', ', array_map(fn ($x) => $f['options'][$x] ?? $x, $v)) : (($f['options'][$v] ?? null) ?: $v); @endphp
+@if ($d)
+<div class="card space-y-6 p-6 lg:col-span-2">
+<h2 class="text-lg font-extrabold">Full application details</h2>
+@foreach ($mf as $key => $step)
+@php $rows = collect($step['fields'])->filter(fn ($f, $n) => ! in_array($f['type'], ['file']) && isset($d[$n]) && $d[$n] !== '' && $d[$n] !== []); @endphp
+@if ($rows->isNotEmpty())
+<div><h3 class="mb-3 text-sm font-extrabold tracking-wide text-brand-700 uppercase">{{ $step['title'] }}</h3>
+<dl class="grid gap-x-8 gap-y-3 sm:grid-cols-2">
+@foreach ($rows as $n => $f)
+<div class="{{ $f['type'] === 'table' ? 'sm:col-span-2' : '' }}"><dt class="text-xs font-bold text-slate-500">{{ $f['label'] }}</dt>
+<dd class="mt-0.5 font-semibold whitespace-pre-line">
+@if ($f['type'] === 'table')
+@foreach ($d[$n] as $r => $cells)@php $cells = array_filter((array) $cells); @endphp @if ($cells)<span class="block text-sm">{{ $f['rowlabels'][$r] ?? $r }}: {{ implode(' | ', $cells) }}</span>@endif @endforeach
+@else
+{{ $lab($f, $d[$n]) }}
+@endif
+</dd></div>
+@endforeach
+</dl></div>
+@endif
+@endforeach
+</div>
+@endif
+<div class="space-y-6">
         <form method="POST" action="{{ route('admin.applications.update', $application) }}" class="card space-y-4 p-6">
             @csrf @method('PUT')
             <h2 class="font-extrabold">Review</h2>

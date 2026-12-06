@@ -36,7 +36,7 @@ class AdminResources
 
     private const IMG = 'image|mimes:jpg,jpeg,png,webp';
 
-    private const DOC = 'file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png|max:10240';
+    private const DOC = 'file|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,jpg,jpeg,png,zip,rar,txt,csv|max:512000';
 
     // ---------------------------------------------------------------- field builders
 
@@ -112,7 +112,7 @@ class AdminResources
         ];
         if ($withSection) {
             $fields[] = self::f('section', 'select', 'Committee / sub-committee', 'nullable|string|in:'.implode(',', array_keys(Committee::SECTIONS)), [
-                'options' => Committee::options(), 'help' => 'Controls the group this person appears under on the Board Members page.',
+                'options' => array_diff_key(Committee::options(), ['advisors' => true]), 'help' => 'Controls the group this person appears under on the Board Members page.',
             ]);
         }
         if ($tenure) {
@@ -598,6 +598,7 @@ class AdminResources
             ['title' => 'Website', 'items' => [
                 ['label' => 'Website Settings', 'route' => ['admin.settings.edit', ['section' => 'general']], 'match' => 'admin/settings/general', 'icon' => 'settings'],
                 ['label' => 'Logo & Favicon', 'route' => ['admin.settings.edit', ['section' => 'logo']], 'match' => 'admin/settings/logo', 'icon' => 'image'],
+                ['label' => 'Page Banners', 'route' => ['admin.settings.edit', ['section' => 'pagebanners']], 'match' => 'admin/settings/pagebanners', 'icon' => 'image'],
                 $res('banners'),
                 $res('website_notice'),
                 $res('about'),
@@ -652,6 +653,21 @@ class AdminResources
                     self::image('logo', 'Logo', 'branding', false, ['max_width' => 800]),
                     self::image('favicon', 'Favicon (square PNG)', 'branding', false, ['max_width' => 256]),
                     self::image('og_image', 'Social sharing image (1200×630)', 'branding', false, ['max_width' => 1200]),
+                ],
+            ],
+            'pagebanners' => [
+                'title' => 'Page Banners', 'description' => 'Wide top image for each section. Best size 1920 x 600 px, JPG or WebP, under 5 MB, with the main subject in the middle. Leave a banner empty to keep the green default. Detail pages use their section banner.',
+                'fields' => [
+                    self::image('banner_about', 'About Us banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on About Us and Our Team.']),
+                    self::image('banner_hr', 'Human Resources banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on Board Members and the staff pages.']),
+                    self::image('banner_activities', 'Our Activities banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on Events and on each event page.']),
+                    self::image('banner_services', 'Our Services banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on Loans, Saving plans, Calculators and their detail pages.']),
+                    self::image('banner_notices', 'News Board banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on News, Reports, Auction notices, Compare Reports and each notice.']),
+                    self::image('banner_gallery', 'Gallery banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on Photos, Videos and Calendar.']),
+                    self::image('banner_downloads', 'Downloads banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on all Downloads pages.']),
+                    self::image('banner_contact', 'Contact Us banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Contact page.']),
+                    self::image('banner_membership', 'Become a Member banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the membership page.']),
+                    /* BRANCHES-HIDDEN self::image('banner_branches', 'Branches banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Branches page.']), */
                 ],
             ],
             'contact' => [

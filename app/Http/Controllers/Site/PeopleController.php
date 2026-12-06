@@ -10,7 +10,7 @@ class PeopleController extends Controller
 {
     public function board()
     {
-        $people = Person::active()->inGroup(Person::BOARD)->ordered()->get()->groupBy('section');
+        $people = Person::active()->inGroup(Person::BOARD)->ordered()->get()->reject(fn ($p) => $p->section === 'advisors')->groupBy('section'); // ADVISORS-NOT-BOARD
 
         // Known sections first (in PDF order), then any custom ones.
         $sections = [];

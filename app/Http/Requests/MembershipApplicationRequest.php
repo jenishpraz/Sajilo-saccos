@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Support\MembershipForm;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -14,21 +15,37 @@ class MembershipApplicationRequest extends FormRequest
 
     public function rules(): array
     {
-        return [
-            'full_name' => ['required', 'string', 'min:3', 'max:150'],
-            'date_of_birth' => ['required', 'date', 'before:today', 'after:1900-01-01'],
-            'gender' => ['required', 'in:male,female,other'],
-            'phone' => ['required', 'string', 'regex:/^[0-9+\-\s()]{7,20}$/'],
-            'email' => ['nullable', 'email:rfc', 'max:190'],
-            'permanent_address' => ['required', 'string', 'max:255'],
-            'current_address' => ['nullable', 'string', 'max:255'],
-            'occupation' => ['nullable', 'string', 'max:150'],
-            'membership_type_id' => ['nullable', Rule::exists('categories', 'id')->where('type', 'membership')],
-            'message' => ['nullable', 'string', 'max:2000'],
-            'document' => ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096'],
-            'consent' => ['accepted'],
-            'website' => ['nullable', 'max:0'],   // honeypot: humans leave this empty
-        ];
+        $rules = [];
+        foreach (MembershipForm::steps() as $step) {
+            foreach ($step['fields'] as $name => $f) {
+                $r = [$f['required'] ? 'required' : 'nullable'];
+                switch ($f['type']) {
+                    case 'table': $r = ['nullable', 'array']; $rules[$name.'.*.*'] = ['nullable', 'string', 'max:190']; break;
+                    case 'file': $r = ['nullable', 'file', 'mimes:pdf,jpg,jpeg,png', 'max:4096']; break;
+                    case 'date': $r[] = 'date'; break;
+                    case 'number': array_push($r, 'numeric', 'min:0', 'max:999999999999'); break;
+                    case 'tel': array_push($r, 'string', 'regex:/^[0-9+\-\s()]{7,20}$/'); break;
+                    case 'email': array_push($r, 'email:rfc', 'max:190'); break;
+                    case 'textarea': array_push($r, 'string', 'max:2000'); break;
+                    case 'checkbox':
+                        $r = ['nullable', 'array'];
+                        $rules[$name.'.*'] = [Rule::in(array_keys($f['options']))];
+                        break;
+                    default: array_push($r, 'string', 'max:190');
+                }
+                if (in_array($f['type'], ['radio', 'select'], true) && $f['options']) {
+                    $r[] = Rule::in(array_keys($f['options']));
+                }
+                $rules[$name] = $r;
+            }
+        }
+        $rules['date_of_birth'] = ['required', 'date', 'before:today', 'after:1900-01-01'];
+        $rules['declaration_date'] = ['required', 'date', 'before_or_equal:tomorrow'];
+        $rules['membership_type_id'] = ['nullable', Rule::exists('categories', 'id')->where('type', 'membership')];
+        $rules['consent'] = ['accepted'];
+        $rules['website'] = ['nullable', 'max:0'];
+
+        return $rules;
     }
 
     public function messages(): array
@@ -41,14 +58,13 @@ class MembershipApplicationRequest extends FormRequest
 
     public function attributes(): array
     {
-        return [
-            'full_name' => ui('membership.full_name'),
-            'date_of_birth' => ui('membership.dob'),
-            'gender' => ui('membership.gender'),
-            'phone' => ui('membership.phone'),
-            'email' => ui('membership.email'),
-            'permanent_address' => ui('membership.permanent_address'),
-            'document' => ui('membership.document'),
-        ];
+        $a = [];
+        foreach (MembershipForm::steps() as $step) {
+            foreach ($step['fields'] as $name => $f) {
+                $a[$name] = $f['label'];
+            }
+        }
+
+        return $a;
     }
 }

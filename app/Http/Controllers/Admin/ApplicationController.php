@@ -58,9 +58,10 @@ class ApplicationController extends Controller
         return redirect()->route('admin.applications.show', $application)->with('success', 'Application updated.');
     }
 
-    public function document(MembershipApplication $application)
+    public function document(Request $request, MembershipApplication $application)
     {
-        $path = MediaService::absolutePath($application->document);
+        $col = in_array($request->query('type'), ['voter_id_document', 'passport_document'], true) ? $request->query('type') : 'document';
+        $path = MediaService::absolutePath($application->{$col});
         abort_unless($path && File::isFile($path), 404);
 
         return response()->download($path);

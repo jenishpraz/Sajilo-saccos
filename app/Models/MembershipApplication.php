@@ -14,7 +14,7 @@ class MembershipApplication extends Model
 
     protected function casts(): array
     {
-        return ['date_of_birth' => 'date', 'reviewed_at' => 'datetime'];
+        return ['date_of_birth' => 'date', 'reviewed_at' => 'datetime', 'details' => 'array'];
     }
 
     protected static function booted(): void

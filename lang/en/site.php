@@ -225,6 +225,7 @@ return [
         'none' => 'No documents available yet',
     ],
     'membership' => [
+        'prev' => 'Previous', 'next' => 'Next', 'review' => 'Review your application', 'review_help' => 'Please check your answers. Use Previous to correct anything, then submit.',
         'sub' => 'Apply online to become a member of Sajilo Bachat. Our team will review your application and contact you.',
         'full_name' => 'Full name',
         'dob' => 'Date of birth',
