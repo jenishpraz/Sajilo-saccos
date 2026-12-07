@@ -1,7 +1,7 @@
 @props(['title', 'subtitle' => null, 'crumbs' => []])
 @php
     $routeName = request()->route()?->getName() ?? '';
-    $bannerMap = ['about' => 'about', 'team' => 'about', 'events.' => 'activities', 'gallery.' => 'gallery', 'calendar' => 'gallery', 'loans.' => 'services', 'loan.' => 'loan_apply', 'saving.' => 'services', 'calc' => 'services', 'notices.' => 'notices', 'reports.' => 'notices', 'people.' => 'hr', 'downloads' => 'downloads', 'branches' => 'branches', 'contact' => 'contact', 'membership' => 'membership'];
+    $bannerMap = ['about' => 'about', 'team' => 'about', 'events.' => 'activities', 'gallery.' => 'gallery', 'calendar' => 'gallery', 'loans.' => 'services', 'loan.' => 'loan_apply', 'savings.' => 'savings_apply', 'saving.' => 'services', 'calc' => 'services', 'notices.' => 'notices', 'reports.' => 'notices', 'people.' => 'hr', 'downloads' => 'downloads', 'branches' => 'branches', 'contact' => 'contact', 'membership' => 'membership'];
     $bannerKey = null;
     foreach ($bannerMap as $prefix => $key) {
         if ($routeName !== '' && str_starts_with($routeName, $prefix)) { $bannerKey = $key; break; }

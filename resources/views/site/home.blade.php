@@ -8,6 +8,7 @@
     @include('site.home.about')
     @include('site.home.vmo')
     @include('site.home.plans')
+@include('site.home.savings-cta')
     @include('site.home.loans')
     @include('site.home.calculator')
     @include('site.home.calendar')

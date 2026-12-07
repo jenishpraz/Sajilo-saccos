@@ -29,15 +29,15 @@ class ApplicationController extends Controller
             $query->where('membership_type_id', $request->integer('type'));
         }
         if ($request->filled('from')) {
-            $query->whereDate('created_at', '>=', $request->date('from'));
+            $query->whereDate('created_at', '>=', date('Y-m-d', strtotime((string) $request->input('from')) ?: 0));
         }
         if ($request->filled('to')) {
-            $query->whereDate('created_at', '<=', $request->date('to'));
+            $query->whereDate('created_at', '<=', date('Y-m-d', strtotime((string) $request->input('to')) ?: 0));
         }
 
         return view('admin.applications.index', [
             'applications' => $query->paginate(15)->withQueryString(),
-            'types' => Category::ofType('membership')->get(),
+            'types' => Category::ofType('membership')->get(), 'counts' => MembershipApplication::selectRaw('status, count(*) as c')->groupBy('status')->pluck('c', 'status')->all(),
         ]);
     }
 
@@ -72,6 +72,7 @@ class ApplicationController extends Controller
         if ($application->document) {
             MediaService::delete($application->document);
         }
+        foreach (['voter_id_document', 'passport_document'] as $col) { if ($application->{$col}) { MediaService::delete($application->{$col}); } }
         $application->delete();
 
         return redirect()->route('admin.applications.index')->with('success', 'Application deleted.');

@@ -702,3 +702,7 @@ body:has(.home-premium) footer a { transition: color .2s ease, transform .2s eas
 @media (max-width: 640px) { .social-float { right: 10px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); gap: 10px; } .sf-list { gap: 10px; } .sf-link { width: 40px; height: 40px; } .sf-toggle { width: 44px; height: 44px; } .sf-link svg { width: 18px; height: 18px; } }
 @media (prefers-reduced-motion: reduce) { .sf-list, .sf-link, .sf-toggle { transition: none; } }
 @media print { .social-float { display: none; } }
+/* SAVINGS-CTA */
+@keyframes sv-float { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-6px) } }
+.sv-float { animation: sv-float 5s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .sv-float { animation: none; } }

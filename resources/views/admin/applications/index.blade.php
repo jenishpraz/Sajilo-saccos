@@ -3,12 +3,18 @@
 
 @section('content')
 <div class="space-y-5">
-    <form method="GET" class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
+    <div class="flex flex-wrap gap-2">
+<a href="{{ route('admin.applications.index', request()->except('status', 'page')) }}" class="badge {{ request('status') ? 'badge-gray' : 'badge-gold' }}">All ({{ array_sum($counts) }})</a>
+@foreach (\App\Models\MembershipApplication::STATUSES as $k => $l)
+<a href="{{ route('admin.applications.index', array_merge(request()->except('page'), ['status' => $k])) }}" class="badge {{ request('status') === $k ? 'badge-gold' : 'badge-gray' }}">{{ $l }} ({{ $counts[$k] ?? 0 }})</a>
+@endforeach
+</div>
+<form method="GET" class="card grid gap-3 p-4 sm:grid-cols-2 lg:grid-cols-6">
         <input type="search" name="q" value="{{ request('q') }}" placeholder="Name, reference, phone, email…" class="field lg:col-span-2" aria-label="Search">
-        <select name="status" class="field" aria-label="Status"><option value="">All statuses</option>@foreach (\App\Models\MembershipApplication::STATUSES as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select>
-        <select name="type" class="field" aria-label="Membership type"><option value="">All types</option>@foreach ($types as $t)<option value="{{ $t->id }}" @selected(request('type') == $t->id)>{{ $t->name_en }}</option>@endforeach</select>
-        <input type="date" name="from" value="{{ request('from') }}" class="field" aria-label="From date" title="From date">
-        <input type="date" name="to" value="{{ request('to') }}" class="field" aria-label="To date" title="To date">
+        <select name="status" onchange="this.form.submit()" class="field" aria-label="Status"><option value="">All statuses</option>@foreach (\App\Models\MembershipApplication::STATUSES as $k => $l)<option value="{{ $k }}" @selected(request('status') === $k)>{{ $l }}</option>@endforeach</select>
+        <select name="type" onchange="this.form.submit()" class="field" aria-label="Membership type"><option value="">All types</option>@foreach ($types as $t)<option value="{{ $t->id }}" @selected(request('type') == $t->id)>{{ $t->name_en }}</option>@endforeach</select>
+        <input type="date" name="from" onchange="this.form.submit()" value="{{ request('from') }}" class="field" aria-label="From date" title="From date">
+        <input type="date" name="to" onchange="this.form.submit()" value="{{ request('to') }}" class="field" aria-label="To date" title="To date">
         <div class="flex gap-2 sm:col-span-2 lg:col-span-6"><button class="btn btn-primary"><x-icon name="search" class="h-4 w-4" />Filter</button>@if (request()->query())<a href="{{ route('admin.applications.index') }}" class="btn bg-slate-100 text-slate-700 hover:bg-slate-200">Clear</a>@endif</div>
     </form>
 

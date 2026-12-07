@@ -167,9 +167,6 @@ class AdminResources
                 ...self::bi('subtitle', 'Sub-headline', 'textarea', false, ['span' => 1, 'rows' => 3, 'max' => 500]),
                 self::image('image', 'Banner image', 'banners', true, ['help' => 'Wide image recommended (about 1920×900). Optimised automatically.'], null),
                 ...self::bi('button_text', 'Primary button text', 'text', false, ['max' => 60]),
-                self::f('button_url', 'url', 'Primary button link', 'nullable|string|max:300', ['locked_on_edit' => true, 'help' => 'e.g. /become-a-member or https://…']),
-                ...self::bi('button2_text', 'Secondary button text', 'text', false, ['max' => 60]),
-                self::f('button2_url', 'url', 'Secondary button link', 'nullable|string|max:300', ['locked_on_edit' => true]),
                 self::order(), self::active(),
             ],
         ];
@@ -235,6 +232,24 @@ class AdminResources
             ],
         ];
 
+        $defs['savings_cta'] = [
+            'label' => 'Savings Account CTA', 'singular' => 'Savings CTA', 'group' => 'Website', 'icon' => 'verified',
+            'model' => SiteContent::class, 'scope' => ['key' => 'savings_cta'], 'order' => [['id', 'asc']],
+            'can' => ['create' => false, 'delete' => false],
+            'columns' => [
+                ['name' => 'image', 'label' => 'Image', 'type' => 'image'],
+                ['name' => 'title_en', 'label' => 'Heading', 'type' => 'text', 'sub' => 'title_ne'],
+                ['name' => 'updated_at', 'label' => 'Updated', 'type' => 'datetime'],
+            ],
+            'search' => ['title_en'], 'filters' => [],
+            'fields' => [
+                ...self::bi('title', 'Heading', 'text', true),
+                ...self::bi('body', 'Description', 'textarea', false, ['span' => 2, 'rows' => 3]),
+                ...self::bi('button', 'Button text', 'text', true),
+                self::file('button_file', 'Form PDF (optional - shows a Download PDF link)', 'downloads', false, ['help' => 'Upload the savings account form PDF. Uploading a new file replaces the old one.']),
+                self::active(),
+            ],
+        ];
         $defs['about'] = [
             'label' => 'About Us, Vision & Mission', 'singular' => 'Content block', 'group' => 'Website', 'icon' => 'info',
             'model' => SiteContent::class, 'order' => [['id', 'asc']],
@@ -601,7 +616,7 @@ class AdminResources
                 ['label' => 'Page Banners', 'route' => ['admin.settings.edit', ['section' => 'pagebanners']], 'match' => 'admin/settings/pagebanners', 'icon' => 'image'],
                 $res('banners'),
                 $res('website_notice'),
-                $res('about'),
+                $res('about'), $res('savings_cta'),
                 $res('objectives'), $res('core_values'), $res('highlights'), $res('achievements'),
                 $res('statistics'),
                 ['label' => 'Contact & Map', 'route' => ['admin.settings.edit', ['section' => 'contact']], 'match' => 'admin/settings/contact', 'icon' => 'phone'],
@@ -621,6 +636,7 @@ class AdminResources
             ['title' => 'Inbox', 'items' => [
                 ['label' => 'Membership Applications', 'route' => ['admin.applications.index', []], 'match' => 'admin/applications*', 'icon' => 'users', 'badge' => 'applications'],
                 ['label' => 'Loan Applications', 'route' => ['admin.loan-applications.index', []], 'match' => 'admin/loan-applications*', 'icon' => 'users'],
+                ['label' => 'Savings Applications', 'route' => ['admin.savings-applications.index', []], 'match' => 'admin/savings-applications*', 'icon' => 'users'],
                 ['label' => 'Contact Messages', 'route' => ['admin.messages.index', []], 'match' => 'admin/messages*', 'icon' => 'mail', 'badge' => 'messages'],
             ]],
             ['title' => 'System', 'items' => [
@@ -668,6 +684,7 @@ class AdminResources
                     self::image('banner_downloads', 'Downloads banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on all Downloads pages.']),
                     self::image('banner_loan_apply', 'Apply for a Loan banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Apply for a Loan page and its thank-you page.']), self::image('banner_contact', 'Contact Us banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Contact page.']),
                     self::image('banner_membership', 'Become a Member banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the membership page.']),
+                    self::image('banner_savings_apply', 'Open a Savings Account banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Savings Account Application page and its thank-you page.']),
                     /* BRANCHES-HIDDEN self::image('banner_branches', 'Branches banner', 'page-banners', false, ['max_width' => 1920, 'help' => 'Shown on the Branches page.']), */
                 ],
             ],

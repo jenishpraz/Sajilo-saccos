@@ -60,6 +60,9 @@ Route::get('/become-a-member/thank-you', [Site\MembershipController::class, 'tha
 Route::get('/apply-for-loan', [Site\LoanApplicationController::class, 'create'])->name('loan.apply');
 Route::post('/apply-for-loan', [Site\LoanApplicationController::class, 'store'])->middleware('throttle:6,1')->name('loan.store');
 Route::get('/apply-for-loan/thank-you', [Site\LoanApplicationController::class, 'thanks'])->name('loan.thanks');
+Route::get('/open-savings-account', [Site\SavingsApplicationController::class, 'create'])->name('savings.apply');
+Route::post('/open-savings-account', [Site\SavingsApplicationController::class, 'store'])->middleware('throttle:6,1')->name('savings.store');
+Route::get('/open-savings-account/thank-you', [Site\SavingsApplicationController::class, 'thanks'])->name('savings.thanks');
 
 Route::get('/sitemap.xml', [Site\SitemapController::class, 'sitemap'])->name('sitemap');
 Route::get('/robots.txt', [Site\SitemapController::class, 'robots'])->name('robots');
@@ -106,6 +109,11 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/loan-applications', [Admin\LoanApplicationController::class, 'index'])->name('loan-applications.index');
         Route::get('/loan-applications/{loanApplication}', [Admin\LoanApplicationController::class, 'show'])->name('loan-applications.show');
         Route::put('/loan-applications/{loanApplication}', [Admin\LoanApplicationController::class, 'update'])->name('loan-applications.update');
+Route::get('/savings-applications', [Admin\SavingsApplicationController::class, 'index'])->name('savings-applications.index');
+Route::get('/savings-applications/{savingsApplication}', [Admin\SavingsApplicationController::class, 'show'])->name('savings-applications.show');
+Route::put('/savings-applications/{savingsApplication}', [Admin\SavingsApplicationController::class, 'update'])->name('savings-applications.update');
+Route::delete('/savings-applications/{savingsApplication}', [Admin\SavingsApplicationController::class, 'destroy'])->name('savings-applications.destroy');
+Route::get('/savings-applications/{savingsApplication}/file/{key}', [Admin\SavingsApplicationController::class, 'file'])->name('savings-applications.file');
 
         Route::get('/messages', [Admin\MessageController::class, 'index'])->name('messages.index');
         Route::get('/messages/{message}', [Admin\MessageController::class, 'show'])->name('messages.show');
