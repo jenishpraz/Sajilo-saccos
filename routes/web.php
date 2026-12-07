@@ -131,7 +131,7 @@ Route::get('/savings-applications/{savingsApplication}/file/{key}', [Admin\Savin
 });
 
 Route::middleware('web')->get('/compare-reports', function () {
-    $reports = App\Models\Notice::published()
+    $reports = App\Models\Notice::current()
         ->whereIn('category_id', App\Models\Category::where('type', 'notice')->where('name_en', 'Reports')->pluck('id'))
         ->orderByDesc('published_at')->orderByDesc('id')->get()
         ->map(fn ($n) => ['id' => $n->id, 'title' => $n->title(), 'date' => ($n->published_at ?? $n->created_at)?->format('d M Y'),

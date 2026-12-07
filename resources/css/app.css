@@ -496,7 +496,7 @@ body:has(.home-premium) footer a { transition: color .2s ease, transform .2s eas
 .notice-popup-dialog [data-notice-template] {
   width: 100%;
   min-height: 0;
-  aspect-ratio: 1.28;
+  aspect-ratio: 1.4;
   padding: 0;
   overflow: hidden;
   border: 0;
@@ -564,12 +564,12 @@ body:has(.home-premium) footer a { transition: color .2s ease, transform .2s eas
 .notice-popup-dialog [data-notice-template] > main {
   flex: 1 1 auto;
   min-height: 0;
-  padding: 14px 8% 8px;
+  padding: 6px 8% 4px;
   overflow-y: auto;
   scrollbar-width: none;
 }
 .notice-popup-dialog [data-notice-template] [data-notice-title] {
-  margin-bottom: 16px;
+  margin-bottom: 6px;
   color: #ed1c24;
   font-size: clamp(1rem, 3.9vw, 1.45rem);
   line-height: 1.45;
@@ -579,13 +579,13 @@ body:has(.home-premium) footer a { transition: color .2s ease, transform .2s eas
   color: #27388f;
   font-size: clamp(.85rem, 3.4vw, 1.25rem);
   font-weight: 700;
-  line-height: 1.75;
+  line-height: 1.6;
 }
 .notice-popup-dialog [data-notice-template] [data-notice-image] { max-height: clamp(48px, 15vh, 105px); }
 .notice-popup-dialog [data-notice-template] > div:nth-last-child(2) {
   flex: 0 0 auto;
   margin-top: auto;
-  padding: 2px 8% 10px;
+  padding: 2px 8% 6px;
 }
 .notice-popup-dialog [data-notice-template] [data-notice-signature-name],
 .notice-popup-dialog [data-notice-template] [data-notice-signature-designation] {
@@ -595,8 +595,8 @@ body:has(.home-premium) footer a { transition: color .2s ease, transform .2s eas
 }
 .notice-popup-dialog [data-notice-template] > footer {
   position: relative;
-  flex: 0 0 14%;
-  min-height: 48px;
+  flex: 0 0 auto;
+  min-height: 56px;
   padding: 7px 6%;
   overflow: hidden;
   background: #ed1c24;

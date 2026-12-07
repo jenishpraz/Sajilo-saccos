@@ -25,7 +25,7 @@ class SitemapController extends Controller
             return $urls
                 ->merge(SavingPlan::active()->get()->map(fn ($m) => ['loc' => route('saving.show', $m->slug), 'lastmod' => $m->updated_at]))
                 ->merge(LoanService::active()->get()->map(fn ($m) => ['loc' => route('loans.show', $m->slug), 'lastmod' => $m->updated_at]))
-                ->merge(Notice::published()->whereIn('type', [Notice::GENERAL, Notice::AUCTION])->get()
+                ->merge(Notice::current()->whereIn('type', [Notice::GENERAL, Notice::AUCTION])->get()
                     ->map(fn ($m) => ['loc' => route('notices.show', $m->slug), 'lastmod' => $m->updated_at]))
                 ->merge(Event::published()->get()->map(fn ($m) => ['loc' => route('events.show', $m->slug), 'lastmod' => $m->updated_at]))
                 ->all();

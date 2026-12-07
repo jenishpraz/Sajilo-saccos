@@ -21,7 +21,7 @@ class NoticeController extends Controller
 
     private function listing(Request $request, string $type)
     {
-        $query = Notice::published()->where('type', $type)->with('category');
+        $query = Notice::current()->where('type', $type)->with('category');
 
         if (($term = trim((string) $request->input('q'))) !== '') {
             $like = '%'.addcslashes($term, '%_\\').'%';
@@ -43,9 +43,9 @@ class NoticeController extends Controller
 
     public function show(string $slug)
     {
-        $notice = Notice::published()->whereIn('type', [Notice::GENERAL, Notice::AUCTION])
+        $notice = Notice::current()->whereIn('type', [Notice::GENERAL, Notice::AUCTION])
             ->where('slug', $slug)->with('category')->firstOrFail();
-        $related = Notice::published()->where('type', $notice->type)->whereKeyNot($notice->id)
+        $related = Notice::current()->where('type', $notice->type)->whereKeyNot($notice->id)
             ->orderByDesc('published_at')->take(4)->get();
 
         return view('site.notices.show', compact('notice', 'related'));

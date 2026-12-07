@@ -33,10 +33,10 @@
     $designation = trim((string) $signatureDesignation) ?: 'व्यवस्थापक';
 @endphp
 
-<article data-notice-template class="relative isolate flex min-h-[32rem] flex-col overflow-hidden border-[7px] border-brand-400 bg-white p-3 text-slate-800 shadow-sm sm:min-h-[36rem] sm:border-[10px] sm:p-5">
+<article data-notice-template class="relative isolate flex min-h-[18rem] flex-col overflow-hidden border-[7px] border-brand-400 bg-white p-3 text-slate-800 shadow-sm sm:min-h-[20rem] sm:border-[10px] sm:p-5">
     <div aria-hidden="true" class="pointer-events-none absolute inset-[5px] border border-brand-100 sm:inset-[7px]"></div>
 
-    <header class="relative isolate mb-4 overflow-hidden border-b-[3px] border-brand-600 px-3 pb-4 pt-7 sm:px-6 sm:pb-5 sm:pt-8">
+    <header class="relative isolate mb-2 overflow-hidden border-b-[3px] border-brand-600 px-3 pb-3 pt-7 sm:px-6 sm:pb-3 sm:pt-8">
         <div aria-hidden="true" class="absolute inset-x-0 top-0 h-3 bg-accent-500"></div>
         <div aria-hidden="true" class="absolute left-0 top-0 h-20 w-3/5 bg-brand-600 [clip-path:polygon(0_0,100%_0,78%_100%,0_100%)]"></div>
         <div aria-hidden="true" class="absolute right-0 top-0 h-3 w-1/4 bg-accent-500"></div>
@@ -51,15 +51,15 @@
         </div>
     </header>
 
-    <main class="relative flex flex-1 flex-col items-center px-2 pb-4 text-center sm:px-5">
+    <main class="relative flex flex-1 flex-col items-center px-2 pb-2 text-center sm:px-5">
         @if ($displayTitle !== '' || $preview)
-            <h2 @if ($titleId) id="{{ $titleId }}" @endif data-notice-title class="mb-4 max-w-full break-words text-[clamp(1.05rem,3vw,1.6rem)] font-extrabold leading-snug text-accent-600 sm:mb-5">
+            <h2 @if ($titleId) id="{{ $titleId }}" @endif data-notice-title class="mb-2 max-w-full break-words text-[clamp(1.05rem,3vw,1.6rem)] font-extrabold leading-snug text-accent-600 sm:mb-3">
                 {{ $displayTitle ?: ($preview ? 'सूचना शीर्षक' : '') }}
             </h2>
         @endif
 
         @if ($displayBody !== '' || $preview)
-            <p @if ($bodyId) id="{{ $bodyId }}" @endif data-notice-body class="w-full max-w-3xl whitespace-pre-line break-words text-[clamp(.95rem,2.1vw,1.25rem)] leading-[1.8] text-blue-900">
+            <p @if ($bodyId) id="{{ $bodyId }}" @endif data-notice-body class="w-full max-w-3xl whitespace-pre-line break-words text-[clamp(.95rem,2.1vw,1.25rem)] leading-[1.65] text-blue-900">
                 {{ $displayBody ?: ($preview ? 'यहाँ सूचना विवरण देखिनेछ।' : '') }}
             </p>
         @endif
@@ -69,7 +69,7 @@
         </div>
     </main>
 
-    <div class="relative mt-auto px-2 pb-3 pt-2 text-right sm:px-5">
+    <div class="relative mt-auto px-2 pb-2 pt-1 text-right sm:px-5">
         @if ($signatureName || $preview)
             <p data-notice-signature-name class="break-words text-sm font-semibold text-slate-800 sm:text-base">{{ $signatureName ?: ($preview ? 'हस्ताक्षर' : '') }}</p>
         @endif
