@@ -1,8 +1,0 @@
-app\Models\Notice.php:19: protected array $fileFields = ['attachment', 'image', 'notice_logo'];
-app\Support\AdminResources.php:424: self::file('attachment', 'PDF / document attachment', 'notices'),
-resources\views\components\notice-row.blade.php:17: @if ($notice->attachment)<span class="inline-flex items-center gap-1 text-xs text-slate-50
-resources\views\site\notices\show.blade.php:20: @if ($notice->attachment)
-resources\views\site\notices\show.blade.php:23: <div><p class="font-bold">{{ ui('notices.attachment') }}</p><p class="text-xs text-slate-5
-resources\views\site\notices\show.blade.php:24: <a href="{{ public_url($notice->attachment) }}" target="_blank" rel="noopener" class="btn 
-resources\views\site\notices\show.blade.php:26: @if (strtolower(pathinfo($notice->attachment, PATHINFO_EXTENSION)) === 'pdf')
-resources\views\site\notices\show.blade.php:27: <iframe src="{{ public_url($notice->attachment) }}" title="{{ $notice->title() }}" class="
