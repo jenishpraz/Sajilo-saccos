@@ -38,7 +38,7 @@ class DownloadController extends Controller
 
     public function rawList()
     {
-        return $this->section(['Raw member list'], 'Raw Member List', 'कच्चा सदस्य सूची');
+        return $this->section(['Member List'], 'Member List', 'सदस्य सूची');
     }
 
     private function section(array $names, string $en, string $ne)
