@@ -39,6 +39,7 @@ class SavingsApplicationController extends Controller
 
     public function show(SavingsApplication $savingsApplication)
     {
+        if (empty($savingsApplication->read_at)) { $savingsApplication->forceFill(['read_at' => now()])->saveQuietly(); }
         return view('admin.savings-applications.show', [
             'application' => $savingsApplication,
             'sections' => SavingsFormSection::orderBy('sort_order')->orderBy('id')->get(),

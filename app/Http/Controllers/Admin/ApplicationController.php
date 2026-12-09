@@ -43,6 +43,7 @@ class ApplicationController extends Controller
 
     public function show(MembershipApplication $application)
     {
+        if (empty($application->read_at)) { $application->forceFill(['read_at' => now()])->saveQuietly(); }
         return view('admin.applications.show', ['application' => $application->load('membershipType')]);
     }
 

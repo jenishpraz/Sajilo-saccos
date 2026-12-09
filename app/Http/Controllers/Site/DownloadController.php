@@ -38,7 +38,7 @@ class DownloadController extends Controller
 
     public function rawList()
     {
-        return $this->section([' member list'], ' Member List', 'कच्चा सदस्य सूची');
+        return $this->section(['Raw member list'], 'Raw Member List', 'कच्चा सदस्य सूची');
     }
 
     private function section(array $names, string $en, string $ne)
@@ -49,6 +49,13 @@ class DownloadController extends Controller
         return view('site.downloads-section', ['downloads' => $downloads, 'title' => app()->getLocale() === 'ne' ? $ne : $en]);
     }
 
+    public function preview(Download $download)
+    {
+        $path = MediaService::absolutePath($download->file);
+        abort_unless($download->is_active && $path && File::isFile($path) && strtolower(pathinfo($download->file, PATHINFO_EXTENSION)) === 'pdf', 404);
+
+        return response()->file($path, ['Content-Type' => 'application/pdf', 'Content-Disposition' => 'inline']);
+    }
     public function file(Download $download)
     {
         $path = MediaService::absolutePath($download->file);

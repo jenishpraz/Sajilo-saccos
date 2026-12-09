@@ -1,7 +1,9 @@
 @php
     $nav = \App\Support\AdminResources::navigation();
     $badges = [
-        'applications' => \App\Models\MembershipApplication::where('status', 'pending')->count(),
+        'applications' => \App\Models\MembershipApplication::whereNull('read_at')->count(),
+    'loans' => \App\Models\LoanApplication::whereNull('read_at')->count(),
+    'savings' => \App\Models\SavingsApplication::whereNull('read_at')->count(),
         'messages' => \App\Models\ContactMessage::where('is_read', false)->count(),
     ];
     $role = auth()->user()->role;
@@ -15,6 +17,13 @@
     <title>@yield('title', 'Dashboard') — {{ setting('site_name_en', 'Sajilo Bachat') }} Admin</title>
     <link rel="icon" href="{{ site_favicon() }}">
     @vite(['resources/css/app.css', 'resources/js/admin.js'])
+<style id="nav-badge-css">
+a:has(.nav-badge){background:rgba(248,113,113,.18)!important;box-shadow:inset 3px 0 0 #ef4444;}
+a:has(.nav-badge):hover{background:rgba(248,113,113,.28)!important;}
+.nav-badge{display:inline-flex!important;align-items:center;justify-content:center;min-width:20px;height:20px;padding:0 6px!important;margin-left:auto;border-radius:9999px!important;background:#ef4444!important;color:#fff!important;font-size:11px!important;font-weight:700;line-height:1;animation:navPulse 1.8s ease-out infinite;}
+@keyframes navPulse{0%{box-shadow:0 0 0 0 rgba(239,68,68,.6);}70%{box-shadow:0 0 0 8px rgba(239,68,68,0);}100%{box-shadow:0 0 0 0 rgba(239,68,68,0);}}
+@media (prefers-reduced-motion:reduce){.nav-badge{animation:none;}}
+</style>
 </head>
 <body class="bg-slate-100">
 <div data-sidebar-backdrop class="fixed inset-0 z-30 hidden bg-black/50 lg:hidden" data-sidebar-toggle></div>
@@ -34,7 +43,7 @@
                         @foreach ($items as $item)
                             <li><a href="{{ route($item['route'][0], $item['route'][1]) }}" @class(['admin-link', 'active' => request()->is($item['match'])])>
                                 <x-icon :name="$item['icon']" class="h-4 w-4 shrink-0" /><span class="flex-1">{{ $item['label'] }}</span>
-                                @if (! empty($item['badge']) && ($badges[$item['badge']] ?? 0) > 0)<span class="rounded-full bg-accent-500 px-1.5 text-[10px] font-bold text-white">{{ $badges[$item['badge']] }}</span>@endif
+                                @if (! empty($item['badge']) && ($badges[$item['badge']] ?? 0) > 0)<span class="nav-badge ml-auto rounded-full bg-red-600 px-1.5 text-[10px] font-bold text-white" data-badge="{{ $item['badge'] }}">{{ $badges[$item['badge']] }}</span>@endif
                             </a></li>
                         @endforeach
                     </ul>
@@ -105,6 +114,23 @@ document.addEventListener('DOMContentLoaded', function () {
     wrap.appendChild(b);
   });
 });
+</script>
+<script>
+setInterval(function () {
+  fetch(location.href, {headers: {'X-Requested-With': 'XMLHttpRequest'}, credentials: 'same-origin'})
+    .then(function (r) { return r.text(); })
+    .then(function (h) {
+      var d = new DOMParser().parseFromString(h, 'text/html');
+      document.querySelectorAll('aside a, nav a').forEach(function (a) {
+        var n = d.querySelector('a[href="' + a.getAttribute('href') + '"]');
+        if (!n) { return; }
+        var nb = n.querySelector('.nav-badge'), ob = a.querySelector('.nav-badge');
+        if (nb && ob) { ob.textContent = nb.textContent; }
+        else if (nb && !ob) { a.appendChild(nb.cloneNode(true)); }
+        else if (!nb && ob) { ob.remove(); }
+      });
+    }).catch(function () {});
+}, 30000);
 </script>
 </body>
 </html>

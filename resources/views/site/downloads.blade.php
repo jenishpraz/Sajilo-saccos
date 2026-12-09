@@ -9,7 +9,7 @@
             <label class="sr-only" for="q">{{ ui('common.search') }}</label>
             <input id="q" type="search" name="q" value="{{ request('q') }}" placeholder="{{ ui('common.search') }}…" class="field">
             <label class="sr-only" for="category">{{ ui('common.category') }}</label>
-            <select id="category" name="category" class="field"><option value="">{{ ui('common.all_categories') }}</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected(request('category') == $c->id)>{{ $c->name() }}</option>@endforeach</select>
+            <select id="category" name="category" class="field" onchange="this.form.submit()"><option value="">{{ ui('common.all_categories') }}</option>@foreach ($categories as $c)<option value="{{ $c->id }}" @selected((string) request('category') === (string) $c->id)>{{ $c->tr('name') }}</option>@endforeach</select>
             <button class="btn btn-primary"><x-icon name="search" class="h-4 w-4" />{{ ui('common.search') }}</button>
         </form>
 
@@ -25,7 +25,7 @@
                             <p class="mt-0.5 text-xs text-slate-500">@if ($d->category){{ $d->category->name() }} · @endif{{ $d->sizeLabel() }}</p>
                             @if ($d->tr('description'))<p class="mt-1 text-sm text-slate-600">{{ $d->tr('description') }}</p>@endif
                         </div>
-                        <a href="{{ route('downloads.file', $d) }}" class="btn btn-primary"><x-icon name="download" class="h-4 w-4" />{{ ui('common.download') }}</a>
+                        <span class="flex flex-wrap items-center gap-2">@if (strtolower(pathinfo($d->file, PATHINFO_EXTENSION)) === 'pdf')<a href="{{ route('downloads.preview', $d) }}" target="_blank" rel="noopener" class="btn btn-outline">{{ app()->getLocale() === 'ne' ? "\u{0939}\u{0947}\u{0930}\u{094D}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}" : 'Preview' }}</a>@endif<a href="{{ route('downloads.file', $d) }}" class="btn btn-primary"><x-icon name="download" class="h-4 w-4" />{{ ui('common.download') }}</a></span>
                     </div>
                 @endforeach
             </div>

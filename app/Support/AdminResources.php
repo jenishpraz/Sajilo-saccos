@@ -635,8 +635,8 @@ class AdminResources
             ]],
             ['title' => 'Inbox', 'items' => [
                 ['label' => 'Membership Applications', 'route' => ['admin.applications.index', []], 'match' => 'admin/applications*', 'icon' => 'users', 'badge' => 'applications'],
-                ['label' => 'Loan Applications', 'route' => ['admin.loan-applications.index', []], 'match' => 'admin/loan-applications*', 'icon' => 'users'],
-                ['label' => 'Savings Applications', 'route' => ['admin.savings-applications.index', []], 'match' => 'admin/savings-applications*', 'icon' => 'users'],
+                ['label' => 'Loan Applications', 'route' => ['admin.loan-applications.index', []], 'match' => 'admin/loan-applications*', 'icon' => 'users', 'badge' => 'loans'],
+                ['label' => 'Savings Applications', 'route' => ['admin.savings-applications.index', []], 'match' => 'admin/savings-applications*', 'icon' => 'users', 'badge' => 'savings'],
                 ['label' => 'Contact Messages', 'route' => ['admin.messages.index', []], 'match' => 'admin/messages*', 'icon' => 'mail', 'badge' => 'messages'],
             ]],
             ['title' => 'System', 'items' => [

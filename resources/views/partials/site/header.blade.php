@@ -115,8 +115,9 @@
                 </button>
                 <div class="invisible absolute right-0 top-full z-50 w-56 translate-y-1 pt-2 opacity-0 transition group-hover:visible group-hover:translate-y-0 group-hover:opacity-100 group-focus-within:visible group-focus-within:translate-y-0 group-focus-within:opacity-100 group-[.is-open]:visible group-[.is-open]:translate-y-0 group-[.is-open]:opacity-100">
                     <ul class="overflow-hidden rounded-2xl border border-brand-100 bg-white p-2 shadow-xl shadow-brand-900/10">
-                        <li><a href="{{ route('downloads.forms') }}" @class(['block rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => request()->routeIs('downloads.forms'), 'text-slate-700' => ! request()->routeIs('downloads.forms')])>{{ app()->getLocale() === 'ne' ? 'आवेदन फारमहरू' : 'Application Forms' }}</a></li>
-                        <li><a href="{{ route('downloads.raw') }}" @class(['block rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700', 'bg-brand-50 text-brand-700' => request()->routeIs('downloads.raw'), 'text-slate-700' => ! request()->routeIs('downloads.raw')])>{{ app()->getLocale() === 'ne' ? ' सदस्य सूची' : 'Member List' }}</a></li>
+@foreach (\App\Models\Category::ofType('download')->get()->filter(fn ($c) => \App\Models\Download::active()->where('category_id', $c->id)->exists()) as $dc)
+<li><a href="{{ route('downloads', ['category' => $dc->id]) }}" class="block rounded-lg px-4 py-2 text-sm font-medium hover:bg-brand-50 hover:text-brand-700">{{ $dc->tr('name') }}</a></li>
+@endforeach
                     </ul>
                 </div>
             </div>
@@ -198,8 +199,9 @@
                         {{ ui('nav.downloads') }}<x-icon name="chevron-down" data-chevron class="h-4 w-4 transition" />
                     </button>
                     <ul id="m-downloads" class="mb-1 ml-3 hidden space-y-0.5 border-l-2 border-brand-100 pl-3 text-sm font-medium">
-                        <li><a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700" href="{{ route('downloads.forms') }}">{{ app()->getLocale() === 'ne' ? 'आवेदन फारमहरू' : 'Application Forms' }}</a></li>
-                        <li><a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700" href="{{ route('downloads.raw') }}">{{ app()->getLocale() === 'ne' ? ' सदस्य सूची' : 'Member List' }}</a></li>
+@foreach (\App\Models\Category::ofType('download')->get()->filter(fn ($c) => \App\Models\Download::active()->where('category_id', $c->id)->exists()) as $dc)
+<li><a class="block rounded-lg px-3 py-2 text-slate-600 hover:bg-brand-50 hover:text-brand-700" href="{{ route('downloads', ['category' => $dc->id]) }}">{{ $dc->tr('name') }}</a></li>
+@endforeach
                     </ul>
                 </li>
                 <li><a class="block rounded-xl px-3 py-2.5 hover:bg-brand-50" href="{{ route('contact') }}">{{ ui('nav.contact') }}</a></li>

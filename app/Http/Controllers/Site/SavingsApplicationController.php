@@ -104,7 +104,35 @@ class SavingsApplicationController extends Controller
                     $rules[$k] = [$req, 'string', 'max:255'];
             }
         }
-        $data = $request->validate($rules, [], $attributes);
+        $ne = app()->getLocale() === 'ne';
+        $mNp = $ne ? "\u{0915}\u{0943}\u{092A}\u{092F}\u{093E} \u{0928}\u{0947}\u{092A}\u{093E}\u{0932}\u{0940}\u{092E}\u{093E} (\u{0926}\u{0947}\u{0935}\u{0928}\u{093E}\u{0917}\u{0930}\u{0940}) \u{092E}\u{093E}\u{0924}\u{094D}\u{0930} \u{0932}\u{0947}\u{0916}\u{094D}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}\u{0964}" : 'Please type in Nepali (Devanagari) only.';
+        $mEn = $ne ? "\u{0915}\u{0943}\u{092A}\u{092F}\u{093E} \u{0905}\u{0902}\u{0917}\u{094D}\u{0930}\u{0947}\u{091C}\u{0940}\u{092E}\u{093E} \u{092E}\u{093E}\u{0924}\u{094D}\u{0930} \u{0932}\u{0947}\u{0916}\u{094D}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}\u{0964}" : 'Please type in English letters only.';
+        $digits = [];
+        foreach (range(0, 9) as $i) { $digits[mb_chr(0x966 + $i)] = (string) $i; }
+        $dateRule = function ($a, $val, $fail) use ($digits) {
+            $d = strtr((string) $val, $digits);
+            if (! preg_match('/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/', $d, $m) || $m[1] < 1900 || $m[1] > 2200 || $m[2] < 1 || $m[2] > 12 || $m[3] < 1 || $m[3] > 32) {
+                $fail('Enter a valid B.S. date, for example 2050/01/15.');
+            }
+        };
+        $add = function ($key, $rule) use (&$rules) { if (isset($rules['f.'.$key])) { $rules['f.'.$key][] = $rule; } };
+        $add('name_np', 'regex:/^[\x{0900}-\x{097F}\x{200C}\x{200D}\s.,()\-\/]+$/u');
+        $add('name_en', 'regex:/^[A-Za-z\s.\'\-]+$/');
+        $add('mobile', 'regex:/^(?:\+?977-?)?9[78]\d{8}$/');
+        $add('app_date', $dateRule);
+        $add('dob', $dateRule);
+        $add('citizenship_no', 'regex:/^[0-9\x{0900}-\x{097F}\-\/\s]+$/u');
+        $add('minor_age', 'regex:/^[0-9\x{0966}-\x{096F}\-\/]{1,10}$/u');
+        $add('nominee_age', 'regex:/^[0-9\x{0966}-\x{096F}\-\/]{1,10}$/u');
+        $messages = [
+            'f.name_np.regex' => $mNp,
+            'f.name_en.regex' => $mEn,
+            'f.mobile.regex' => 'Enter a valid Nepali mobile number, for example 98XXXXXXXX.',
+            'f.citizenship_no.regex' => 'Use digits, - or / only.',
+            'f.minor_age.regex' => 'Enter a valid age or date using digits.',
+            'f.nominee_age.regex' => 'Enter a valid age or date using digits.',
+        ];
+        $data = $request->validate($rules, $messages, $attributes);
 
         $details = [];
         foreach ($all as $f) {

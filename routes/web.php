@@ -44,6 +44,7 @@ Route::get('/calendar', [Site\ActivityController::class, 'calendar'])->name('cal
 
 Route::get('/documents', [Site\DownloadController::class, 'index'])->name('downloads');
 Route::get('/documents/{download}/file', [Site\DownloadController::class, 'file'])->whereNumber('download')->name('downloads.file');
+Route::get('/documents/{download}/preview', [Site\DownloadController::class, 'preview'])->whereNumber('download')->name('downloads.preview');
 Route::get('/documents/application-forms', [Site\DownloadController::class, 'forms'])->name('downloads.forms');
 Route::get('/documents/raw-member-list', [Site\DownloadController::class, 'rawList'])->name('downloads.raw');
 
@@ -109,6 +110,7 @@ Route::prefix('admin')->name('admin.')->group(function () {
         Route::get('/loan-applications', [Admin\LoanApplicationController::class, 'index'])->name('loan-applications.index');
         Route::get('/loan-applications/{loanApplication}', [Admin\LoanApplicationController::class, 'show'])->name('loan-applications.show');
         Route::put('/loan-applications/{loanApplication}', [Admin\LoanApplicationController::class, 'update'])->name('loan-applications.update');
+        Route::get('/loan-applications/{loanApplication}/file/{key}', [Admin\LoanApplicationController::class, 'file'])->where('key', '[A-Za-z0-9_]+')->name('loan-applications.file');
 Route::get('/savings-applications', [Admin\SavingsApplicationController::class, 'index'])->name('savings-applications.index');
 Route::get('/savings-applications/{savingsApplication}', [Admin\SavingsApplicationController::class, 'show'])->name('savings-applications.show');
 Route::put('/savings-applications/{savingsApplication}', [Admin\SavingsApplicationController::class, 'update'])->name('savings-applications.update');

@@ -4,16 +4,15 @@ namespace App\Http\Controllers\Site;
 
 use App\Http\Controllers\Controller;
 use App\Models\LoanApplication;
-use App\Models\LoanService;
+use App\Support\LoanForm;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Schema;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
-use Illuminate\Validation\Rule;
 
 class LoanApplicationController extends Controller
 {
-    private const PERIODS = ['Up to 6 months', '1 year', '2 years', '3 years', '5 years', 'More than 5 years'];
+    private const MOBILE = '/^(?:\+?977)?9[78]\d{8}$/';
 
     public function create(Request $request)
     {
@@ -22,8 +21,7 @@ class LoanApplicationController extends Controller
 
         return view('site.loan.apply', [
             'token' => $token,
-            'loanTypes' => $this->loanTypes(),
-            'periods' => self::PERIODS,
+            'sections' => LoanForm::sections(),
         ]);
     }
 
@@ -35,72 +33,141 @@ class LoanApplicationController extends Controller
             $last = $request->session()->get('loan_last_ref');
 
             return back()->withInput()->withErrors(['form' => $last
-                ? 'This application was already submitted (reference '.$last.'). Reload the page to submit a new one.'
-                : 'This form has expired. Please check your details and submit again.']);
+                ? ui('loan.msg.already_submitted', ['ref' => $last])
+                : ui('loan.msg.expired')]);
         }
 
-        $request->merge([
-            'phone' => preg_replace('/[\s-]/', '', (string) $request->input('phone')),
-            'amount' => preg_replace('/[,\s]/', '', (string) $request->input('amount')),
-            'monthly_income' => preg_replace('/[,\s]/', '', (string) $request->input('monthly_income')),
-        ]);
+        $fields = LoanForm::all();
 
-        $data = $request->validate([
-            'full_name' => ['required', 'string', 'min:3', 'max:190'],
-            'phone' => ['required', 'regex:/^(?:\+?977)?9[78]\d{8}$/'],
-            'email' => ['required', 'email:rfc', 'max:190'],
-            'address' => ['required', 'string', 'min:3', 'max:255'],
-            'loan_type' => ['required', Rule::in($this->loanTypes())],
-            'amount' => ['required', 'numeric', 'min:1', 'max:99999999999'],
-            'purpose' => ['required', 'string', 'min:3', 'max:1000'],
-            'monthly_income' => ['required', 'numeric', 'min:0', 'max:99999999999'],
-            'repayment_period' => ['required', Rule::in(self::PERIODS)],
-            'message' => ['nullable', 'string', 'max:2000'],
-        ], [
-            'full_name.required' => 'Please enter your full name.',
-            'phone.required' => 'Please enter your mobile number.',
-            'phone.regex' => 'Enter a valid Nepali mobile number, for example 98XXXXXXXX.',
-            'email.required' => 'Please enter your email address.',
-            'email.email' => 'Enter a valid email address.',
-            'address.required' => 'Please enter your permanent address.',
-            'loan_type.required' => 'Please choose a loan type.',
-            'loan_type.in' => 'Please choose a loan type from the list.',
-            'amount.required' => 'Please enter the loan amount you need.',
-            'amount.numeric' => 'The loan amount must be a number.',
-            'amount.min' => 'The loan amount must be greater than zero.',
-            'purpose.required' => 'Please describe the purpose of the loan.',
-            'monthly_income.required' => 'Please enter your monthly income.',
-            'monthly_income.numeric' => 'Monthly income must be a number.',
-            'repayment_period.required' => 'Please choose a repayment period.',
-            'repayment_period.in' => 'Please choose a repayment period from the list.',
-        ]);
+        // Clean up values before validating.
+        $clean = [];
+        foreach ($fields as $f) {
+            if (! $request->has($f['key']) || $f['type'] === 'file') {
+                continue;
+            }
+            $v = $request->input($f['key']);
+            if (! is_string($v)) {
+                continue;
+            }
+            if ($f['type'] === 'money') {
+                $v = preg_replace('/[,\s]/', '', $v);
+            } elseif ($f['type'] === 'letters') {
+                $v = strtoupper(trim(preg_replace('/\s+/', ' ', $v)));
+            } elseif ($f['key'] === 'mobile1' || $f['key'] === 'mobile2') {
+                $v = preg_replace('/[\s-]/', '', $v);
+            }
+            $clean[$f['key']] = $v;
+        }
+        $request->merge($clean);
 
-        $recent = LoanApplication::where('phone', $data['phone'])
-            ->where('loan_type', $data['loan_type'])
+        $rules = LoanForm::rules();
+        $rules['amount'] = ['required', 'numeric', 'min:1', 'max:99999999999'];
+        $rules['mobile1'] = ['required', 'regex:'.self::MOBILE];
+        $rules['mobile2'] = ['nullable', 'regex:'.self::MOBILE];
+        $np = app()->getLocale() === 'ne' ? "\u{0915}\u{0943}\u{092A}\u{092F}\u{093E} \u{0928}\u{0947}\u{092A}\u{093E}\u{0932}\u{0940}\u{092E}\u{093E} (\u{0926}\u{0947}\u{0935}\u{0928}\u{093E}\u{0917}\u{0930}\u{0940}) \u{092E}\u{093E}\u{0924}\u{094D}\u{0930} \u{0932}\u{0947}\u{0916}\u{094D}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}\u{0964}" : 'Please type in Nepali (Devanagari) only.';
+        $en = app()->getLocale() === 'ne' ? "\u{0915}\u{0943}\u{092A}\u{092F}\u{093E} \u{0905}\u{0902}\u{0917}\u{094D}\u{0930}\u{0947}\u{091C}\u{0940}\u{092E}\u{093E} \u{092E}\u{093E}\u{0924}\u{094D}\u{0930} \u{0932}\u{0947}\u{0916}\u{094D}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}\u{0964}" : 'Please type in English letters only.';
+        foreach (['name_np' => '/^[\x{0900}-\x{097F}\x{200C}\x{200D}\s.,()\-\/]+$/u', 'name_en' => '/^[A-Za-z\s.\'\-]+$/'] as $k => $re) {
+            if (isset($rules[$k])) { $rules[$k] = array_merge(is_array($rules[$k]) ? $rules[$k] : explode('|', $rules[$k]), ['regex:'.$re]); }
+        }
+
+        // Field names and messages follow the language the visitor is using.
+        $attributes = [];
+        $messages = [
+            'name_np.regex' => $np, 'name_en.regex' => $en,
+            'required' => ui('loan.msg.required'),
+            'accepted' => ui('loan.msg.accepted'),
+            'regex' => ui('loan.msg.regex'),
+            'string' => ui('loan.msg.string'),
+            'email' => ui('loan.msg.email'),
+            'numeric' => ui('loan.msg.numeric'),
+            'min' => ui('loan.msg.min'),
+            'max' => ui('loan.msg.max'),
+            'date' => ui('loan.msg.date'),
+            'array' => ui('loan.msg.array'),
+            'in' => ui('loan.msg.in'),
+            'file' => ui('loan.msg.file'),
+            'uploaded' => ui('loan.msg.uploaded'),
+            'mobile1.regex' => ui('loan.msg.mobile'),
+            'mobile2.regex' => ui('loan.msg.mobile'),
+            'name_en.regex' => ui('loan.msg.name_en_regex'),
+        ];
+        foreach ($fields as $f) {
+            $attributes[$f['key']] = mb_strtolower($f['label']);
+            if ($f['type'] === 'file') {
+                $types = strtoupper(str_replace(',', ', ', $f['mimes'] ?? 'jpg,jpeg,png'));
+                $messages[$f['key'].'.max'] = ui('loan.msg.file_max');
+                $messages[$f['key'].'.mimes'] = ui('loan.msg.file_type', ['types' => $types]);
+            }
+        }
+
+        $data = $request->validate($rules, $messages, $attributes);
+
+        $recent = LoanApplication::where('phone', $data['mobile1'])
             ->where('amount', $data['amount'])
             ->where('created_at', '>=', now()->subMinutes(10))
             ->exists();
         if ($recent) {
-            return back()->withInput()->withErrors(['form' => 'We already received an application with these details a few minutes ago.']);
+            return back()->withInput()->withErrors(['form' => ui('loan.msg.duplicate_recent')]);
         }
 
         do {
             $ref = 'LN-'.now()->format('Ymd').'-'.strtoupper(Str::random(5));
         } while (LoanApplication::where('reference_no', $ref)->exists());
 
+        // Everything except files goes into the details JSON. Keys and option
+        // values are language independent (English values are stored).
+        $details = [];
+        foreach ($fields as $f) {
+            if ($f['type'] === 'file') {
+                continue;
+            }
+            $v = $data[$f['key']] ?? null;
+            if ($f['type'] === 'check') {
+                $v = $v ? true : null;
+            }
+            if ($v === null || $v === '' || $v === []) {
+                continue;
+            }
+            $details[$f['key']] = $v;
+        }
+
+        // Files are stored on the private disk with random names.
+        $dir = 'loan-applications/'.$ref;
+        $stored = [];
         try {
-            LoanApplication::create($data + [
+            foreach ($fields as $f) {
+                if ($f['type'] === 'file' && $request->hasFile($f['key'])) {
+                    $stored[$f['key']] = $request->file($f['key'])->store($dir, 'local');
+                }
+            }
+            $photo = $stored['photo'] ?? null;
+            unset($stored['photo']);
+            if ($stored) {
+                $details['files'] = $stored;
+            }
+
+            LoanApplication::create([
                 'reference_no' => $ref,
                 'submission_token' => hash('sha256', $token),
+                'full_name' => $data['name_en'],
+                'phone' => $data['mobile1'],
+                'email' => $data['email'] ?? null,
+                'address' => trim(($data['perm_municipality'] ?? '').'-'.($data['perm_ward'] ?? '').', '.($data['perm_district'] ?? ''), ' ,-'),
+                'amount' => $data['amount'],
+                'details' => $details,
+                'photo' => $photo,
                 'status' => 'pending',
                 'ip_address' => $request->ip(),
             ]);
         } catch (UniqueConstraintViolationException $e) {
-            return back()->withInput()->withErrors(['form' => 'This application was already submitted. Reload the page to submit a new one.']);
+            Storage::disk('local')->deleteDirectory($dir);
+
+            return back()->withInput()->withErrors(['form' => ui('loan.msg.already_generic')]);
         } catch (\Throwable $e) {
+            Storage::disk('local')->deleteDirectory($dir);
             report($e);
 
-            return back()->withInput()->withErrors(['form' => 'Sorry, we could not save your application. Please try again in a moment.']);
+            return back()->withInput()->withErrors(['form' => ui('loan.msg.save_failed')]);
         }
 
         $request->session()->forget('loan_form_token');
@@ -114,24 +181,5 @@ class LoanApplicationController extends Controller
         $ref = $request->session()->get('loan_ref') ?: $request->session()->get('loan_last_ref');
 
         return $ref ? view('site.loan.thanks', ['ref' => $ref]) : redirect()->route('loan.apply');
-    }
-
-    private function loanTypes(): array
-    {
-        $q = LoanService::query();
-        $table = (new LoanService)->getTable();
-        if (Schema::hasColumn($table, 'is_active')) {
-            $q->where('is_active', true);
-        }
-        if (Schema::hasColumn($table, 'sort_order')) {
-            $q->orderBy('sort_order');
-        }
-        $names = $q->get()->map(function ($s) {
-            $a = $s->getAttributes();
-
-            return $a['name_en'] ?? $a['title_en'] ?? (method_exists($s, 'title') ? $s->title() : null);
-        })->filter()->unique()->values()->all();
-
-        return array_merge($names, ['Other']);
     }
 }

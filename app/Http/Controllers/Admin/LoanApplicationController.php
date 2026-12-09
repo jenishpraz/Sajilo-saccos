@@ -38,6 +38,7 @@ class LoanApplicationController extends Controller
 
     public function show(LoanApplication $loanApplication)
     {
+        if (empty($loanApplication->read_at)) { $loanApplication->forceFill(['read_at' => now()])->saveQuietly(); }
         return view('admin.loan-applications.show', ['application' => $loanApplication]);
     }
 
@@ -60,4 +61,16 @@ class LoanApplicationController extends Controller
         return redirect()->route('admin.loan-applications.show', $loanApplication)
             ->with('success', 'Application updated.');
     }
-}
+
+    public function file(Request $request, LoanApplication $loanApplication, string $key)
+    {
+        $d = $loanApplication->details;
+        if (is_string($d)) { $d = json_decode($d, true); }
+        $d = is_array($d) ? $d : [];
+        $path = $key === 'photo' ? $loanApplication->photo : ($d['files'][$key] ?? null);
+        $disk = \Illuminate\Support\Facades\Storage::disk('local');
+        abort_unless(is_string($path) && $path !== '' && $disk->exists($path), 404);
+        $abs = $disk->path($path);
+
+        return $request->boolean('dl') ? response()->download($abs) : response()->file($abs);
+    }}

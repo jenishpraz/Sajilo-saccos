@@ -17,7 +17,7 @@
                             @if ($d->sizeLabel())<p class="mt-0.5 text-xs text-slate-500">{{ $d->sizeLabel() }}</p>@endif
                             @if ($d->tr('description'))<p class="mt-1 text-sm text-slate-600">{{ $d->tr('description') }}</p>@endif
                         </div>
-                        <a href="{{ route('downloads.file', $d) }}" class="btn btn-primary"><x-icon name="download" class="h-4 w-4" />{{ ui('common.download') }}</a>
+                        <span class="flex flex-wrap items-center gap-2">@if (strtolower(pathinfo($d->file, PATHINFO_EXTENSION)) === 'pdf')<a href="{{ route('downloads.preview', $d) }}" target="_blank" rel="noopener" class="btn btn-outline">{{ app()->getLocale() === 'ne' ? "\u{0939}\u{0947}\u{0930}\u{094D}\u{0928}\u{0941}\u{0939}\u{094B}\u{0938}\u{094D}" : 'Preview' }}</a>@endif<a href="{{ route('downloads.file', $d) }}" class="btn btn-primary"><x-icon name="download" class="h-4 w-4" />{{ ui('common.download') }}</a></span>
                     </div>
                 @endforeach
             </div>
